@@ -175,3 +175,85 @@ def test_upgrade_rejects_wrong_workspace_without_changes(tmp_path):
             True,
         )
     assert read(path) == original
+
+
+@pytest.mark.parametrize(
+    "fault", [None, "inactive", "archive_kind", "identity", "backup"]
+)
+def test_parallel_migration_archives_and_safety_checks(tmp_path, monkeypatch, fault):
+    from src import pipeline as definitions
+    from src.continuation import update
+
+    stages = [
+        dict(name="cache", run_dir=str(tmp_path / "cache")),
+        dict(name="train", run_dir=str(tmp_path / "train"), depends_on=["cache"]),
+    ]
+    monkeypatch.setattr(
+        definitions.PipelineDefinition,
+        "load",
+        lambda *a, **kw: SimpleNamespace(stages=stages),
+    )
+    records = [
+        record(n, [], root=tmp_path) for n in ("cache", "cache__archive", "train")
+    ]
+    records[1]["kind"] = "archive"
+    if fault == "archive_kind":
+        records[1]["kind"] = "spine"
+    if fault == "identity":
+        records[2]["options"]["run_dir"] = str(tmp_path / "wrong")
+    path, _ = campaign(tmp_path, records)
+    original = read(path)
+    if fault == "inactive":
+        original["state"] = "completed"
+        atomic_json(path, original)
+    if fault == "backup":
+        monkeypatch.setattr(update, "read", lambda p: original if p == path else {})
+    if fault:
+        with pytest.raises(ValueError):
+            enable_parallel(path, "pipeline.yaml", str(tmp_path), True)
+        assert read(path) == original
+        return
+    backup = enable_parallel(path, "pipeline.yaml", str(tmp_path), True)
+    assert read(backup) == original
+    updated = read(path)
+    assert controller.dependencies(updated["records"]) == {
+        "cache": [],
+        "cache__archive": ["cache"],
+        "train": ["cache__archive"],
+    }
+    assert updated["generation"] == 1
+
+
+@pytest.mark.parametrize("allocation_option", [None, "--min-time", "--cache-time"])
+def test_parallel_migration_cli(tmp_path, monkeypatch, allocation_option):
+    import runpy
+    import sys
+    from pathlib import Path
+
+    from src.continuation import update
+
+    migrate = Mock()
+    monkeypatch.setattr(update, "enable_parallel", migrate)
+    script = Path(__file__).resolve().parents[2] / "scripts/update_continuation.py"
+    args = [
+        str(script),
+        "manifest.json",
+        "--workspace",
+        str(tmp_path),
+        "--parallel-pipeline",
+        "pipeline.yaml",
+        "--apply",
+    ]
+    if allocation_option:
+        args.extend([allocation_option, "01:00:00"])
+    monkeypatch.setattr(sys, "argv", args)
+    if allocation_option:
+        with pytest.raises(SystemExit) as error:
+            runpy.run_path(str(script), run_name="__main__")
+        assert error.value.code == 2
+        migrate.assert_not_called()
+    else:
+        runpy.run_path(str(script), run_name="__main__")
+        migrate.assert_called_once_with(
+            "manifest.json", "pipeline.yaml", str(tmp_path), True
+        )
