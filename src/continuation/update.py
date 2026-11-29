@@ -102,9 +102,7 @@ def update_campaign(
                 raise ValueError("No declared cache producers in this campaign")
             for record in producers:
                 if record["status"] != "waiting":
-                    raise ValueError(
-                        "Cache allocation updates require all producers to be waiting"
-                    )
+                    continue
                 if (
                     cache_ntasks is not None
                     and record["options"].get("files_per_task") is not None
@@ -137,7 +135,11 @@ def update_campaign(
             )
             if options.get("continuation") is not None:
                 profile_policy(context.profiles, profile, options["continuation"])
-            if cache_time is not None and options.get("cache_repository"):
+            if (
+                cache_time is not None
+                and options.get("cache_repository")
+                and record["status"] == "waiting"
+            ):
                 validate_allocation(context.profiles, profile)
             # Completed filter caches remain in their original location.
             if cache_dir is not None and record["status"] == "waiting":
