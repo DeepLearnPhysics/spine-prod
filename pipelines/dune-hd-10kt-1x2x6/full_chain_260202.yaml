@@ -189,7 +189,8 @@ stages:
     stage: train
     warm_start:
       grappa: grappa_shower
-    profile: s3df_ampere
+    profile: s3df_ampere_full
+    minibatch_size: 32 # Per GPU; four GPUs give 128 events per optimizer step.
     time: "1-00:00:00"
     source: ${workspace}/cache/train.spine-cache
     val_source: ${workspace}/cache/validation.spine-cache
