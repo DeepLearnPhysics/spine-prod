@@ -75,6 +75,7 @@ stages:
     warm_start:
       uresnet: uresnet_deghost
     profile: s3df_ampere_full
+    batch_size: 24 # Global batch; six events per GPU on four GPUs.
     time: "5-00:00:00"
     source_list: ${train_source_list}
     val_source_list: ${validation_source_list}
@@ -111,6 +112,7 @@ stages:
     warm_start:
       uresnet_ppn: uresnet_ppn
     profile: s3df_ampere_full
+    minibatch_size: 64 # Per GPU.
     time: "3-00:00:00"
     run_dir: ${workspace}/train/uresnet_ppn
     tensorboard: true
@@ -158,6 +160,7 @@ stages:
     warm_start:
       graph_spice: graph_spice
     profile: s3df_ampere_full
+    minibatch_size: 64 # Per GPU.
     time: "2-00:00:00"
     source: ${workspace}/cache/train.spine-cache
     val_source: ${workspace}/cache/validation.spine-cache
@@ -210,6 +213,7 @@ stages:
     stage: train
     warm_start:
       grappa: grappa_track
+    minibatch_size: 128 # Per GPU.
     time: "16:00:00"
     source: ${workspace}/cache/train.spine-cache
     val_source: ${workspace}/cache/validation.spine-cache
