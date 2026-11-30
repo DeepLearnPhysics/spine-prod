@@ -8,4 +8,5 @@ include:
   - train/icarus/uresnet_deghost/base_v1.yaml
   - train/icarus/modifier/single/mod_single_common.yaml
 override:
+  io.loader.batch_size: 16
   io.loader.num_workers: 8

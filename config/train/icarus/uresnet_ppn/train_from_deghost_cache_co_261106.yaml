@@ -9,6 +9,7 @@ model:
     uresnet_ppn: !include "model/icarus/uresnet_ppn/network_240812.yaml"
     uresnet_ppn_loss: !include "model/icarus/uresnet_ppn/loss_240812.yaml"
 override:
+  io.loader.minibatch_size: 32
   io.loader.dataset.primary.schema.ppn_label.include_point_tagging: false
   io.loader.num_workers: 8
   base.epochs: 100.0

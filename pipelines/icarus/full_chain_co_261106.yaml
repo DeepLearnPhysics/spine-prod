@@ -14,6 +14,7 @@ collections:
     - name: train
       source_list: ${train_source_list}
       cache_tasks: 4
+      cache_time: "08:00:00"
       cache_dir: ${workspace}/cache/train
       cache_repository: ${workspace}/cache/train.spine-cache
       entry_filter: ${workspace}/filter/train/accepted.yaml
@@ -21,6 +22,7 @@ collections:
     - name: validation
       source_list: ${validation_source_list}
       cache_tasks: 1
+      cache_time: "02:00:00"
       cache_dir: ${workspace}/cache/validation
       cache_repository: ${workspace}/cache/validation.spine-cache
       entry_filter: ${workspace}/filter/validation/accepted.yaml
@@ -36,7 +38,7 @@ stages:
   # Training MC contains cryoE only, including validation and evaluation.
   # Measure cryoE product sizes once per source, reusing compatible records.
   - name: scan_${split.name}_filter
-    time: "02:00:00"
+    time: "08:00:00"
     for_each:
       collection: splits
       as: split
@@ -86,7 +88,7 @@ stages:
 
   # Materialize only calibrated deghosted data and its raw-index mapping.
   - name: cache_${split.name}_deghosting
-    time: "08:00:00"
+    time: ${split.cache_time}
     for_each:
       collection: splits
       as: split
@@ -130,7 +132,7 @@ stages:
 
   # Append segmentation predictions and adapted cluster labels to each cache.
   - name: cache_${split.name}_segmentation
-    time: "08:00:00"
+    time: ${split.cache_time}
     for_each:
       collection: splits
       as: split
@@ -167,7 +169,7 @@ stages:
 
   # Append fragment graphs and static supervision for both particle branches.
   - name: cache_${split.name}_fragment_graphs
-    time: "08:00:00"
+    time: ${split.cache_time}
     for_each:
       collection: splits
       as: split
@@ -194,7 +196,7 @@ stages:
     stage: train
     warm_start:
       grappa: grappa_shower
-    profile: s3df_ampere
+    profile: s3df_ampere_full
     time: "3-00:00:00"
     source: ${workspace}/cache/train.spine-cache
     val_source: ${workspace}/cache/validation.spine-cache
@@ -218,7 +220,7 @@ stages:
 
   # Append particle graphs and static interaction supervision to each cache.
   - name: cache_${split.name}_particle_graphs
-    time: "08:00:00"
+    time: ${split.cache_time}
     for_each:
       collection: splits
       as: split

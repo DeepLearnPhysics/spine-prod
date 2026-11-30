@@ -7,4 +7,5 @@ include:
   - model/icarus/grappa_shower/model_co_261106.yaml
   - train/icarus/grappa_shower/from_fragment_cache_v1.yaml
 override:
+  io.loader.minibatch_size: 64
   io.loader.num_workers: 8

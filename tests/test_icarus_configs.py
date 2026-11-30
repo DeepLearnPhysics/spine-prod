@@ -197,7 +197,12 @@ def test_pipeline_alignment_sources_and_resources(revision):
         assert stages[f"cache_{split}_deghosting"]["ntasks"] == (
             4 if split == "train" else 1
         )
-    for component, batch in zip(COMPONENTS, [8, 12, 25, 12, 16, 64]):
+    batches = (
+        [16, 32, 50, 64, 128, 64]
+        if revision == "co_261106"
+        else [8, 12, 25, 12, 16, 64]
+    )
+    for component, batch in zip(COMPONENTS, batches):
         stage = stages[f"train_{component}"]
         cfg = configs[f"train_{component}"]
         key = "batch_size" if component == "uresnet_deghost" else "minibatch_size"
@@ -242,6 +247,19 @@ def test_pipeline_alignment_sources_and_resources(revision):
 
 def test_candidate_targets_calibration_and_augmentation():
     stages = {s["name"]: s for s in pipeline("co_261106").stages}
+    assert stages["train_grappa_shower"]["profile"] == "s3df_ampere_full"
+    assert stages["train_grappa_track"]["profile"] == "s3df_ampere"
+    for split in ("train", "validation"):
+        assert stages[f"scan_{split}_filter"]["time"] == "08:00:00"
+        for step in (
+            "deghosting",
+            "segmentation",
+            "fragment_graphs",
+            "particle_graphs",
+        ):
+            assert stages[f"cache_{split}_{step}"]["time"] == (
+                "08:00:00" if split == "train" else "02:00:00"
+            )
     configs = {name: load(s["config"]) for name, s in stages.items()}
     latest = load("model/icarus/full_chain/model_co_260501.yaml")["model"]["modules"]
     candidate = configs["export_full_chain_weights"]["model"]["modules"]
