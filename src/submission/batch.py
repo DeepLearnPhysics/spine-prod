@@ -546,7 +546,7 @@ class BatchRunner(SubmissionComponent):
         if run_dir:
             job_dir = Path(run_dir).expanduser().resolve()
             if stage == "inference":
-                if job_dir.exists() and any(job_dir.iterdir()) and not retry:
+                if not retry and not RunManager.inference_directory_available(job_dir):
                     raise ValueError(f"Inference run directory is not empty: {job_dir}")
                 job_dir.mkdir(parents=True, exist_ok=True)
         else:
