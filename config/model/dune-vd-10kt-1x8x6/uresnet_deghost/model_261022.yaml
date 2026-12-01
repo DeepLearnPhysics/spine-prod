@@ -1,4 +1,4 @@
-# HD-derived recipe snapshot for the VD 261117 candidate; not a released VD model.
+# Shared HD-derived recipe used by the VD 261117 model.
 __meta__:
   kind: fragment
   version: "261022"

@@ -5,6 +5,7 @@ training preserves source walltimes as cumulative continuation budgets.
 """
 
 import re
+from pathlib import PurePath
 
 from .continuation.policy import duration
 
@@ -133,6 +134,14 @@ def map_stage(catalog, stage, site, overrides=None):
         and "cache_time" in sites[site]
     ):
         result["time"] = sites[site]["cache_time"]
+        # Config namespaces identify the detector for both relative and absolute paths.
+        config_parts = PurePath(str(result.get("config", ""))).parts
+        for detector, cache_time in (
+            sites[site].get("cache_time_by_detector", {}).items()
+        ):
+            if detector in config_parts:
+                result["time"] = cache_time
+                break
     target = profiles[result["profile"]]
     if (
         int(result.get("nodes", target.get("nodes", 1))) > 1

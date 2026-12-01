@@ -1,4 +1,4 @@
-# HD-derived recipe snapshot for the VD 261117 candidate; not a released VD model.
+# Shared HD-derived recipe used by the VD 261117 model.
 __meta__:
   kind: bundle
   version: "261022"
@@ -9,7 +9,7 @@ include:
   - infer/dune-vd-10kt-1x8x6/base/base_260202.yaml
   - infer/dune-vd-10kt-1x8x6/io/io_260202.yaml
   - model/dune-vd-10kt-1x8x6/full_chain/model_261022.yaml
-  - infer/dune-vd-10kt-1x8x6/post/candidate/post_261022.yaml
+  - infer/dune-vd-10kt-1x8x6/post/post_261130.yaml
   - test/common/full_chain/analyzers_v1.yaml
 
 override:

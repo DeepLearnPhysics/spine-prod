@@ -339,7 +339,7 @@ def test_cache_task_update_only_changes_waiting_cache_options(campaign, monkeypa
     assert read(path)["configuration_updates"][-1]["cache_ntasks"] == 100
 
 
-@pytest.mark.parametrize("mode", ["zero", "bool", "started", "explicit", "absent"])
+@pytest.mark.parametrize("mode", ["zero", "bool", "explicit", "absent"])
 def test_cache_task_update_rejects_unsafe_cases(campaign, mock_submitter, mode):
     path, workspace, original = campaign
     count = 100
@@ -386,7 +386,7 @@ def test_cache_walltime_cli_preserves_training_and_grouping(campaign, monkeypatc
     assert read(path)["configuration_updates"][-1]["cache_time"] == "02:00:00"
 
 
-@pytest.mark.parametrize("mode", ["invalid", "overlimit", "started", "missing"])
+@pytest.mark.parametrize("mode", ["invalid", "overlimit", "missing"])
 def test_cache_time_rejects_invalid_updates(campaign, mock_submitter, mode):
     path, workspace, original = campaign
     time = "02:00:00"
@@ -404,3 +404,27 @@ def test_cache_time_rejects_invalid_updates(campaign, mock_submitter, mode):
             path, workspace, cache_time=time, apply=True, context=mock_submitter
         )
     assert read(path) == original
+
+
+@pytest.mark.parametrize("status", ["completed", "submitted", "submitting", "failed"])
+def test_cache_updates_only_waiting_producers(campaign, mock_submitter, status):
+    path, workspace, original = campaign
+    active = copy.deepcopy(original["records"][2])
+    active.update(name="old_cache", status=status, jobs=["existing"])
+    active["options"].update(time="08:00:00", ntasks=4, files_per_task=1)
+    original["records"].insert(2, active)
+    atomic_json(path, original)
+    backup = update.update_campaign(
+        path,
+        workspace,
+        cache_time="01:00:00",
+        cache_ntasks=100,
+        apply=True,
+        context=mock_submitter,
+    )
+    assert read(backup) == original
+    result = read(path)
+    assert result["records"][2] == active
+    assert result["records"][3]["options"]["time"] == "01:00:00"
+    assert result["records"][3]["options"]["ntasks"] == 100
+    assert result["records"][:2] == original["records"][:2]

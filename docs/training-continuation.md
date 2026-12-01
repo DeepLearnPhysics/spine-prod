@@ -252,15 +252,17 @@ Current pending Slurm jobs can separately be updated with
 `scontrol update JobId=JOB_ID TimeMin=01:00:00`; no cancellation is needed.
 
 Use `--cache-ntasks 100` to change the file-grouping target of existing waiting
-cache stages. This requires all cache producers to be waiting and no explicit
+cache stages. Only waiting cache producers are changed and they must have no explicit
 `files_per_task` policy. It preserves walltimes, cache paths, and training options.
-Use `--cache-time 02:00:00` to change the fixed walltime for waiting cache jobs;
-this also requires all producers to be waiting and validates site allocation limits.
+Use `--cache-time 01:00:00` to change the fixed walltime for waiting cache jobs;
+this leaves non-waiting producers unchanged and validates site allocation limits.
 It can be combined with `--cache-ntasks`, or used alone without changing grouping.
 New pipelines mapped with `--site nersc` default to this target; other sites keep
 the pipeline's cache task counts. The target is configured by the site's
-`cache_ntasks` setting. NERSC also defaults cache jobs to a fixed two-hour request
-(`cache_time`), a provisional budget pending measured runtimes. Explicit launch
+`cache_ntasks` setting. NERSC also defaults cache jobs to a fixed one-hour request
+(`cache_time`), with measured detector overrides (`cache_time_by_detector`) of
+30 minutes for DUNE-VD 1x8x6 and 45 minutes for DUNE-HD 1x2x6. Detector names
+match complete components of the stage config path. Explicit launch
 walltime overrides take precedence. Explicit `files_per_task` policies retain their
 existing grouping and walltime semantics. These defaults apply to cache producers,
 not training, filtering, evaluation, or reporting.
@@ -305,6 +307,10 @@ python3 scripts/continue_training.py preflight STATE_DIRECTORY --site nersc
 
 - `extend` sets a larger **total** budget without changing scientific configuration.
 - `retry` requires a confirmed failed allocation and a checksum-valid checkpoint.
+  It prefers the latest valid numbered snapshot, falling back to
+  `snapshot-initial.ckpt` when training failed before any valid periodic snapshot.
+  The fallback restores the initial training state; failed-attempt accounting and
+  completed upstream caches are preserved.
 - `retry-cache` rearms a failed cache stage only after all its scheduler jobs
   have terminal accounting and every downstream stage is still waiting. It
   preserves failed job IDs/accounting in `retry_history`; the next tick creates
@@ -337,7 +343,29 @@ and cancel that scheduler job separately.
 
 ## Limits
 
-Continuation pipelines currently serialize all stages. Explicit profiles are
+New continuation pipelines submit independent stages concurrently according to
+`depends_on`. Train/validation caches and shower/track training can overlap;
+consumers wait for every prerequisite to finish logically and be accounted.
+Failures block their descendants while independent branches keep progressing.
+Cache archives remain a completion gate for consumers of the archived producer.
+
+Existing manifests without dependency metadata retain sequential behavior. To
+upgrade an active campaign, use its original, complete pipeline definition:
+
+```bash
+python3 scripts/update_continuation.py "$MANIFEST" \
+  --workspace "$WORKSPACE" --parallel-pipeline "$PIPELINE"
+# Review the dependency graph, then repeat with --apply.
+```
+
+The update takes the controller lock, validates stage names/order and run
+directories, and writes a verified backup before installing dependencies. It
+does not cancel jobs, change allocations, reset progress, or relocate caches.
+The next automatic tick submits any newly eligible siblings. A shower stage
+already running can therefore be joined by track training. Use the same updated
+checkout for the controller; do not downgrade it after enabling concurrency.
+
+Explicit profiles are
 required; stage slicing, automatic cleanup, and changes in GPU world size are
 unsupported. Missing scheduler history blocks advancement. Polaris shrink-to-fit requires site validation. Multi-node training uses a fixed
 node/GPU count across attempts; validate pause/resume on each site before production use.
@@ -347,3 +375,20 @@ Regression tests live in `tests/continuation/`; native training and validation
 replay tests live in SPINE. Before a new deployment, exercise pause/resume and
 consumer release through the actual container and distributed launcher, verify
 checkpoint integrity, and measure checkpoint latency to choose a suitable margin.
+
+
+### Updating remaining cache allocations
+
+NERSC defaults to at most 100 cache tasks and one hour per task. Existing
+campaigns retain their saved requests. To update only waiting cache stages:
+
+```bash
+python3 scripts/update_continuation.py "$MANIFEST" --workspace "$WORKSPACE" \
+  --cache-time 01:00:00 --cache-ntasks 100 --apply
+```
+
+The updater creates a verified backup under the controller lock. Completed,
+submitted, submitting and failed cache records are untouched. Already queued
+jobs retain their scheduler requests; use `retry-cache` separately for failed
+cache stages. With more than 100 files, tasks may process multiple files, so
+choose a longer walltime when needed. Omit `--apply` to preview changes.

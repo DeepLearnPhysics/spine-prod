@@ -1,0 +1,15 @@
+__meta__:
+  kind: bundle
+  version: "261130"
+  date: "2026-11-30"
+  description: DUNE-HD 10 kt module 1x2x6 post-processing with upstream charge calibration
+  compatible_with:
+    model: ">=261022"
+
+include: infer/dune-hd-10kt-1x2x6/post/post_260626.yaml
+
+override:
+  # Charge is calibrated correctly before recombination upstream in the model.
+  post.stages~:
+    - remove:
+        name: calibration

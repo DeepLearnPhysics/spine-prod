@@ -164,7 +164,7 @@ def test_dune_nersc_dry_run_preflights_all_training_stages(
         dry_run=True,
     )
     assert result == {}
-    first_stage.assert_called_once()
+    assert first_stage.call_count == 2  # Independent train/validation scans
     assert first_stage.call_args.kwargs["profile"] == "nersc_cpu"
     output = capsys.readouterr().out
     assert (
@@ -242,7 +242,8 @@ def test_cache_task_target_is_site_specific(
         if stage.get("cache_repository"):
             mapped = map_stage(catalog, stage, site, {"account": "project"})
             assert mapped["ntasks"] == (100 if site == "nersc" else stage["ntasks"])
-            assert mapped["time"] == ("02:00:00" if site == "nersc" else stage["time"])
+            cache_time = "00:30:00" if "dune-vd" in pipeline_path else "00:45:00"
+            assert mapped["time"] == (cache_time if site == "nersc" else stage["time"])
             explicit = map_stage(
                 catalog, stage, site, {"account": "project", "ntasks": 12}
             )
@@ -271,3 +272,41 @@ def test_cache_target_never_creates_empty_tasks(
     assert len(tasks) == expected_tasks
     assert all(tasks)
     assert [path for task in tasks for path in task] == files
+
+
+@pytest.mark.parametrize("prefix", ["", "/repo/config/"])
+@pytest.mark.parametrize(
+    "detector,expected",
+    [
+        ("dune-vd-10kt-1x8x6", "00:30:00"),
+        ("dune-hd-10kt-1x2x6", "00:45:00"),
+        ("icarus", "01:00:00"),
+    ],
+)
+def test_cache_detector_timing(catalog, prefix, detector, expected):
+    stage = {
+        "profile": "s3df_ampere",
+        "cache_repository": "/cache",
+        "config": f"{prefix}cache/{detector}/deghosting.yaml",
+        "time": "08:00:00",
+    }
+    assert (
+        map_stage(catalog, stage, "nersc", {"account": "project"})["time"] == expected
+    )
+
+
+def test_measured_dune_stage_requests(workspace_root, pipeline_path):
+    stages = {
+        s["name"]: s
+        for s in PipelineDefinition.load(
+            workspace_root / pipeline_path, workspace_override="/tmp/run"
+        ).stages
+    }
+    for split in ("train", "validation"):
+        assert stages[f"scan_{split}_filter"]["time"] == "00:30:00"
+        assert stages[f"build_{split}_filter"]["time"] == "00:10:00"
+    assert stages["train_grappa_inter"]["minibatch_size"] == 256
+    assert stages["train_grappa_inter"]["time"] == "08:00:00"
+    assert stages["evaluate_full_chain"]["time"] == (
+        "02:00:00" if "dune-vd" in pipeline_path else "08:00:00"
+    )
