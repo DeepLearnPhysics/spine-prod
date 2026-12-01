@@ -19,7 +19,7 @@ Python 3.9+ and the standard library. It does not reuse the login node’s Pytho
 path. Submission and the periodic controller still require Python 3.10+.
 
 The training runtime must provide **SPINE continuation capability 2**, including
-pending-validation replay. SPINE 1.5.0 introduced this support; **SPINE 1.5.2**
+pending-validation replay. SPINE 1.5.0 introduced this support; **SPINE 1.5.7**
 is the default runtime selected by `DEFAULT_SPINE_VERSION`. The implementation is
 maintained in SPINE. Check the executable inside the selected training environment:
 
