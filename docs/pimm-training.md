@@ -115,3 +115,17 @@ Local validation covers split isolation, all stage dependencies, network/cache
 consistency, filters, controller environment preservation, and real-event
 augmentation alignment. Production-scale GPU convergence and the complete
 campaign require execution at SLAC.
+
+If an older launcher stopped with `Inference run directory is not empty` before
+writing any submission scripts, update the spine-prod checkout and run:
+
+```bash
+"$run/submit-env/bin/python" "$run/code/spine-prod/scripts/continue_training.py" \
+  retry-preflight "$run/.spine-prod/continuation_pipeline.json"
+bash "$run/.spine-prod/advance.sh"
+```
+
+This narrowly repairs the S3DF preflight-lock collision: only stages stuck in
+`submitting`, with no recorded jobs and no artifacts beyond the empty preflight
+lock, return to `waiting`. Ambiguous submissions are rejected. Existing jobs,
+completed stages and data remain untouched; no workspace deletion is required.

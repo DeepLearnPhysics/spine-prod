@@ -25,6 +25,7 @@ def main():
             "adopt",
             "retry",
             "retry-cache",
+            "retry-preflight",
             "metrics",
             "preflight",
         ],
@@ -44,6 +45,11 @@ def main():
 
         preflight_storage(args.manifest, args.site)
         print("Continuation storage preflight passed on this host: " + args.manifest)
+        return
+    if args.action == "retry-preflight":
+        from src.continuation.controller import retry_preflight
+
+        print("Recovered preflight submissions:", retry_preflight(args.manifest))
         return
     if args.action == "metrics":
         metrics(args.manifest)

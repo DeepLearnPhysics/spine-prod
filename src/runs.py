@@ -15,6 +15,42 @@ class RunManager:
     CHECKPOINT_RE = re.compile(r"^snapshot-(\d+)\.ckpt$")
 
     @staticmethod
+    def inference_directory_available(run_dir: Path) -> bool:
+        """Allow a new inference directory containing only the preflight lock.
+
+        Parameters
+        ----------
+        run_dir : pathlib.Path
+            Proposed inference output directory.
+
+        Returns
+        -------
+        bool
+            True for an absent/empty directory or the empty lock left by
+            continuation storage preflight. Artifacts and symlinks are rejected.
+        """
+        if run_dir.is_symlink():
+            return False
+        if not run_dir.exists():
+            return True
+        if not run_dir.is_dir():
+            return False
+        for path in run_dir.rglob("*"):
+            relative = path.relative_to(run_dir).as_posix()
+            if path.is_symlink():
+                return False
+            if relative == ".spine-prod" and path.is_dir():
+                continue
+            if (
+                relative == ".spine-prod/continuation.json.lock"
+                and path.is_file()
+                and path.stat().st_size == 0
+            ):
+                continue
+            return False
+        return True
+
+    @staticmethod
     def config_digest(config: str) -> str:
         """Return a stable digest for a resolved configuration file."""
         return hashlib.sha256(Path(config).read_bytes()).hexdigest()

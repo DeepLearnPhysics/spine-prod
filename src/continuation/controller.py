@@ -199,6 +199,62 @@ def start(
     return advance(path, context)
 
 
+def retry_preflight(path):
+    """Recover inference submissions rejected by preflight-only run directories.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Active pipeline manifest. The controller lock serializes this repair
+        against automatic ticks. No scheduler jobs or output files are removed.
+
+    Returns
+    -------
+    list[str]
+        Stages reset to waiting. Only preflight-lock-only directories without
+        recorded jobs qualify; ambiguous submissions require manual inspection.
+    """
+    path = Path(path)
+    with locked(path):
+        state = read(path)
+        if state["state"] != "active":
+            raise ValueError("Preflight recovery requires an active pipeline")
+        candidates = []
+        for record in state["records"]:
+            if record["status"] != "submitting":
+                continue
+            options = record["options"]
+            run_dir = Path(options["run_dir"])
+            marker = run_dir / ".spine-prod/continuation.json.lock"
+            if (
+                record.get("jobs")
+                or options.get("continuation") is not None
+                or record.get("kind", "spine") != "spine"
+                or options.get("stage", "inference") != "inference"
+                or not marker.is_file()
+                or not RunManager.inference_directory_available(run_dir)
+            ):
+                raise ValueError(
+                    "Cannot prove submission stopped at preflight: " + record["name"]
+                )
+            candidates.append(record)
+        # Validate every candidate before altering the durable submission state.
+        for record in candidates:
+            record.setdefault("retry_history", []).append(
+                {
+                    "reason": "preflight_lock_rejected",
+                    "requested_at": time.time(),
+                    "token": record.get("token"),
+                }
+            )
+            record.update(status="waiting", jobs=[])
+            record.pop("token", None)
+        if candidates:
+            state["generation"] += 1
+            atomic_json(path, state)
+        return [record["name"] for record in candidates]
+
+
 def dependencies(records):
     """Validate ordered dependencies; legacy manifests retain serial scheduling."""
     graph = {}

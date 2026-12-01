@@ -2189,9 +2189,16 @@ SPINE_CONTAINER_PATH=/unused.sif
                 run_dir=str(run_dir),
             )
 
-    def test_submit_job_creates_explicit_inference_run(self, mock_submitter, tmp_path):
+    @pytest.mark.parametrize("preflight", [False, True])
+    def test_submit_job_creates_explicit_inference_run(
+        self, mock_submitter, tmp_path, preflight
+    ):
         """Test inference may use a caller-selected new run directory."""
         run_dir = tmp_path / "chosen-run"
+        if preflight:
+            from src.continuation.state import preflight_storage
+
+            preflight_storage(run_dir, "s3df")
         with (
             patch.object(
                 mock_submitter.batch,
