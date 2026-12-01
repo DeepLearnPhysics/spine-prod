@@ -2,6 +2,10 @@
 
 This directory contains example pipeline definitions for multi-stage SPINE processing.
 
+For a bounded native PIMM training run at SLAC, see the
+[one-epoch smoke launcher](../docs/pimm-smoke.md). It generates the pipeline and
+concrete configs in a fresh shared workspace.
+
 ## Pipeline Format
 
 Pipelines are defined in YAML format with the following structure:
