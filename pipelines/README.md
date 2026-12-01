@@ -674,3 +674,98 @@ without submitting. This launches the pipeline's configured training budgets;
 `runs/smoke` is only the workspace name, not a shortened training mode.
 The supplied lists choose the dataset; these example paths select MPV/MPR v02
 rather than the candidate's default Gen-II dataset.
+
+## ICARUS staged training
+
+ICARUS training MC simulates **cryoE only**, including the validation sample.
+The training bundles and raw cache readers include the training `single` I/O
+modifier; it preserves each revision's feature order and model/loss settings.
+The scan/build stages use `space_points_*_single.yaml`, and evaluation uses
+cryoE inputs without cryostat splitting or two-cryostat primary thresholds.
+Cached training stages consume this same unsplit event domain. No extra
+`--apply-mods single` is needed when running these pipelines. Full-detector
+inference bundles and the original two-cryostat filter configs remain available.
+
+`pipelines/icarus/` contains one pipeline for each of the 12 deployed chains and
+one additional candidate, `full_chain_co_261106.yaml`. The candidate incorporates
+current overlap-aware interaction targets, explicit orientation supervision,
+training-aligned reports, best-checkpoint export, and grouped evaluation. It
+uses the MPV/MPR v05 training calibration described below. Released inference
+configurations retain their overlay/data calibration.
+
+```bash
+./submit.py \
+  --pipeline pipelines/icarus/full_chain_co_261106.yaml \
+  --workspace /path/to/icarus/run \
+  --source-list /path/to/train_file_list.txt \
+  --val-source-list /path/to/test_file_list.txt
+```
+
+The checked-in source lists follow the deployed-model dataset documentation:
+
+| Pipelines | Dataset under `/sdf/data/neutrino/icarus/sim/` |
+| --- | --- |
+| `240719`, `240812`, `co_240812` | `mpvmpr_v2` |
+| `250115`, `co_250115`, `co_250303` | `mpvmpr_v3` |
+| `co_250625`, `co_260212`, `co_260325` | `mpvmpr_v4` |
+| `co_260306`, `co_260410`, `co_260501`, `co_261106` | `mpvmpr_v5` |
+
+Each directory uses `train_file_list.txt` and `test_file_list.txt`. Source-list
+CLI overrides propagate to filtering, mixed raw/cache readers, evaluation and
+report provenance.
+
+For all four v05 pipelines, export `ICARUS_TRAINING_CALIB_DIR` before submission.
+Use a versioned directory containing `tpc_gain2_data.db` and
+`tpc_elifetime_data.db`. These databases are
+queried with each event's run number; drift velocity is fixed at 0.157565 cm/us.
+No S3DF path or data-DB fallback is provided.
+The deghost caches for both splits and held-out full-chain evaluation share
+`train/icarus/calibration/mpvmpr_v05.yaml`. Downstream training consumes those
+calibrated caches; raw deghost training does not apply charge calibration.
+
+Transparency uses the public CVMFS database under `ICARUS_DATA_DIR` with fixed
+run 9435. The v05 pipelines enable the CVMFS bind. Keep the training directory on
+storage accessible inside the job container; use `--bind-paths` if an extra bind
+is needed. Do not overwrite a database set or reuse caches produced with a
+different calibration recipe. Example:
+
+```bash
+export ICARUS_TRAINING_CALIB_DIR=/path/to/versioned/mpvmpr_v05/calibration
+```
+
+Released inference calibration and pre-v05 training recipes remain unchanged.
+
+Training, caching, and evaluation share the cryoE-only event domain described
+above. Deghosting caches pass `meta` and `run_info` into the training calibration.
+
+The co_261106 candidate uses total deghosting batch 16, followed by per-GPU
+minibatches of 32 (PPN), 50 (Graph-SPICE), 64 (shower), 256 (track), and 256
+(interaction). Deghosting, PPN, Graph-SPICE, and shower request four A100s;
+track and interaction request one. Historical training revisions retain their
+original batch defaults. Cache minibatches are 2, 8, 8, and 128 for the four
+successive cache levels.
+
+Training caches use four tasks and validation caches one; evaluation groups
+files into four tasks. The completed candidate smoke measured training-cache
+jobs up to 4h14m, validation-cache jobs up to 69m, and evaluation jobs up to 74m.
+The candidate therefore requests six hours for training caches and two hours
+for validation caches and evaluation. Scan requests remain eight hours because
+the successful smoke scans reused existing records. Training budgets remain
+five days for deghosting and three days for other trainers; export and reporting
+allow 30 minutes. SPINE 1.5.7 is the default runtime. The larger track/interaction
+batches are follow-up settings supported by measured memory headroom, not yet
+benchmarked in a complete campaign.
+
+The candidate keeps both validation halves in its caches, uses `[0.0, 0.5)` for
+training validation, and `[0.5, 1.0)` for final evaluation. Its raw and cached
+cluster-label policies agree on secondary/MPR truth treatment. Historical
+pipelines preserve their released objectives, including the absence of
+orientation supervision. The candidate supplies both orientation target and
+validity products to the cached interaction trainer.
+
+Optional `augment_uresnet`, `augment_ppn`, and `augment_graph_spice` modifiers
+live under `config/train/icarus/modifier/` and are disabled by default. They
+combine detector-centered reflections with lattice augmentation. The PPN
+modifier moves the metadata frame with reflections to preserve raw-to-cached
+point correspondence through `orig_index`; validate augmentation on ICARUS
+before enabling it for a production run.

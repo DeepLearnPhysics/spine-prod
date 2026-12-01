@@ -94,9 +94,11 @@ class ConfigManager:
             Detector name or 'unknown_detector'
         """
         config_path = Path(self.normalize_config_request(config))
-        for detector in self.profiles["detectors"]:
-            if detector in str(config_path):
-                return detector
+        # Match the nearest complete path component, never a substring of the
+        # checkout name (e.g. spine-prod-icarus can contain other detectors).
+        for component in reversed(config_path.parts):
+            if component in self.profiles["detectors"]:
+                return component
         return "unknown_detector"
 
     def detect_config_family(self, config: str) -> str:
@@ -674,10 +676,16 @@ class ConfigManager:
             ]
 
             if yaml_files:
-                # Sort by version and take the latest
-                latest = sorted(
-                    yaml_files, key=lambda p: self.extract_version(p) or ""
-                )[-1]
+                # Prefer the canonical component over named variants at the
+                # same revision; filesystem enumeration order is not stable.
+                latest = max(
+                    yaml_files,
+                    key=lambda p: (
+                        self.extract_version(p) or "",
+                        p.stem == f"{component}_{self.extract_version(p)}",
+                        p.name,
+                    ),
+                )
                 latest_components[component] = latest
                 version = self.extract_version(latest)
                 version_str = version or latest.stem

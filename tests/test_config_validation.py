@@ -2336,6 +2336,7 @@ def test_all_training_pipelines_declare_full_chain_warm_start_namespaces():
                     "train/dune-hd-10kt-1x2x6/",
                     "train/dune-vd-10kt-1x8x6/",
                     "train/sbnd/",
+                    "train/icarus/",
                 )
             ):
                 # Cached deghosted segmentation owns one UResNet-PPN full-chain module.

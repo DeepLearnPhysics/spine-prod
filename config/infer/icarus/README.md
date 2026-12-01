@@ -2,6 +2,35 @@
 
 The configurations below have been trained on ICARUS MPV/MPR datasets. This summary is divided by training/validation dataset.
 
+## Data calibration and private inputs
+
+The `data` and `transp` modifiers use the public `v10_06_03` calibration
+databases under `$ICARUS_DATA_DIR` (configured to CVMFS by `configure.sh`).
+Submit container jobs with `--cvmfs` to expose these files. These modifiers
+preserve their existing gain and recombination settings.
+
+The trigger CSV and unblinded-event list are private and are not distributed
+with this repository or on CVMFS. `configure.sh` supplies these S3DF defaults:
+
+```bash
+ICARUS_TRIGGER_FILE=/sdf/data/neutrino/icarus/trigger/trigger_04032026.csv
+ICARUS_UNBLINDING_FILE=/sdf/data/neutrino/icarus/db/blinding/unblinded_event_list_run2_all.txt
+```
+
+Override either path before sourcing `configure.sh` or submitting a job:
+
+```bash
+export ICARUS_TRIGGER_FILE=/path/to/your/trigger.csv
+export ICARUS_UNBLINDING_FILE=/path/to/your/unblinded_event_list.txt
+```
+
+The `data` modifier uses the trigger file; `unblind` uses the event list.
+Select files appropriate to the sample and run period. Explicit overrides
+are preserved when `configure.sh` is sourced again. Each file must be readable
+on the compute node and mounted inside the container. With Singularity or
+Apptainer, add its directory to `--bind-paths` if it is outside the standard
+site mounts. No private files are downloaded automatically.
+
 ## Directory Structure
 
 The ICARUS configurations now follow a modular structure where each full chain configuration is built from reusable components:
@@ -244,3 +273,18 @@ Description:
 
 Known issue(s):
   - The shower start point prediction of electron showers is problematic due to the way PPN labeling is trained
+
+## Shared models and staged retraining
+
+Inference wrappers now obtain their architecture and objectives from
+`config/model/icarus/`. All 12 released inference configurations retain their
+resolved behavior, including historical input-product choices, calibration,
+checkpoint hashes, and post-processing. The August 2024 collection-only input
+selection lives in `io/io_co_240812.yaml`.
+
+Matching staged pipelines are available under `pipelines/icarus/`. The additional
+`full_chain_co_261106.yaml` training candidate starts from the May 2026 model and
+MPV/MPR v5 dataset, with current interaction-target policies and orientation
+supervision. It does not replace the released `full_chain_co_260501.yaml` selected
+by `latest`. See `pipelines/README.md` for datasets, cryostat/index handling,
+resource starting points, optional augmentation, and the calibration environment.
