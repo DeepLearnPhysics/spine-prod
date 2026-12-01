@@ -182,7 +182,9 @@ RUN_CMD="$SINGULARITY_CMD"
 
 {% if continuation_attempt %}
 # Keep the batch shell responsive and forward only to the supervisor.
-python3 {{ sprod_entry|tojson }} _runtime \
+# Ampere provides Python 3.9 here. Do not inherit a login-node venv interpreter:
+# its shared libraries may be unavailable on compute nodes.
+/usr/bin/python3 -I {{ sprod_entry|tojson }} _runtime \
     {% if continuation_dir %}--continuation-dir {{ continuation_dir|tojson }} {% endif %}{{ continuation_run_dir|tojson }} {{ continuation_attempt.token|tojson }} \
     -- bash -c "$RUN_CMD" &
 CONTINUATION_PID=$!

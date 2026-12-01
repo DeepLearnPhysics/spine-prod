@@ -8,6 +8,11 @@ Python 3.9 with only the standard library. Select a supported
 interpreter on the submission host before installing `spine-prod` and
 running `sprod`; `configure.sh` does not activate a Python environment.
 
+On S3DF, the host-side continuation supervisor explicitly uses the worker's
+`/usr/bin/python3` in isolated mode. It must not select the submission venv from
+`PATH`: that interpreter may depend on login-node libraries absent on workers.
+The controller still uses the submission environment; SPINE uses container Python.
+
 Available site options reported in November 2026:
 
 | Site | Supported interpreter options |

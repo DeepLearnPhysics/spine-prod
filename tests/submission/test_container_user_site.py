@@ -66,3 +66,41 @@ def test_interactive_container_disables_user_site(
         )
     inner = shlex.split(command)[-1]
     subprocess.run(["bash", "-c", inner], check=True, capture_output=True, text=True)
+
+
+def test_s3df_supervisor_ignores_submission_python(tmp_path):
+    """A broken login venv on PATH must not prevent the worker supervisor starting."""
+    import os
+
+    templates = Path(__file__).resolve().parents[2] / "templates"
+    probe = tmp_path / "probe.py"
+    probe.write_text(
+        "import sys; assert sys.flags.isolated; print('supervisor started')\n"
+    )
+    rendered = (
+        Environment(loader=FileSystemLoader(templates))
+        .get_template("job_template_s3df.sbatch")
+        .render(
+            continuation_attempt={"token": "test", "request": {}},
+            sprod_entry=str(probe),
+            continuation_run_dir=str(tmp_path),
+            continuation_policy={"checkpoint_margin": 60},
+        )
+    )
+    command = next(line for line in rendered.splitlines() if " _runtime " in line)
+    # Only exercise interpreter selection; no Slurm allocation or supervisor state.
+    command = command.removesuffix("\\").strip()
+    binaries = tmp_path / "bin"
+    binaries.mkdir()
+    bad_python = binaries / "python3"
+    bad_python.write_text("#!/bin/sh\necho broken-login-python >&2\nexit 127\n")
+    bad_python.chmod(0o755)
+    env = dict(
+        os.environ,
+        PATH=str(binaries) + os.pathsep + os.environ["PATH"],
+        PYTHONHOME=str(tmp_path / "unavailable-python"),
+    )
+    result = subprocess.run(
+        ["bash", "-c", command], env=env, text=True, capture_output=True, check=True
+    )
+    assert result.stdout.strip() == "supervisor started"
