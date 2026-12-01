@@ -3,6 +3,8 @@
 Run `scripts/launch_pimm_smoke_s3df.sh` on an S3DF login node. It clones isolated
 SPINE, pimm-data and spine-prod checkouts, prepares the runtime, and submits the
 pipeline through spine-prod. Existing checkouts are untouched.
+Host setup and submission use S3DF's `python3.12` explicitly. Container commands
+use the image's Python, matching its compiled model dependencies.
 
 ```bash
 bash scripts/launch_pimm_smoke_s3df.sh \

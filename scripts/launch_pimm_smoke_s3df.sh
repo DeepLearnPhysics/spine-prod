@@ -14,7 +14,7 @@ Usage: launch_pimm_smoke_s3df.sh --workspace /sdf/.../new-run [options]
   --image PATH            Existing SPINE v1.5.7 SIF; otherwise pull if absent
   --dry-run               Prepare everything and render jobs without submitting
 
-Run on an S3DF login node with git, Python >=3.10, singularity and sbatch.
+Run on an S3DF login node with git, python3.12, singularity and sbatch.
 Use a fresh workspace visible on worker nodes. No existing checkout is changed.
 The default SPINE commit includes v1.5.7, current main and PIMM PR #192.
 Override SPINE_REF, PIMM_REF or SPINE_PROD_REF only for deliberate experiments.
@@ -44,10 +44,10 @@ while (($#)); do
     esac
 done
 [[ -n "$workspace" ]] || { usage >&2; exit 2; }
-for command in git python3 singularity; do
+for command in git python3.12 singularity; do
     command -v "$command" >/dev/null || { echo "Missing command: $command" >&2; exit 1; }
 done
-python3 -c 'import sys; assert sys.version_info >= (3, 10), "Use Python 3.10 or newer."'
+python3.12 -c 'import sys; assert sys.version_info[:2] == (3, 12), "Use Python 3.12."'
 if ((${#dry_run[@]} == 0)); then
     command -v sbatch >/dev/null || { echo "Run this on S3DF (sbatch missing)." >&2; exit 1; }
 fi
@@ -103,7 +103,9 @@ runtime=(singularity exec --bind "$workspace,$data_root" "$image")
 # HDF5 filter into an isolated directory, never into the user's Python site.
 "${runtime[@]}" python3 -m pip install --no-deps --target "$workspace/python" 'hdf5plugin>=4'
 "${runtime[@]}" python3 -c 'import torch, MinkowskiEngine, torch_cluster, torch_geometric, hdf5plugin, spine, pimm_data; from spine.version import __version__; print("SPINE", __version__)'
-python3 -m venv "$workspace/submit-env"
+# Use S3DF's explicit host interpreter; the container retains its own Python
+# to match its compiled torch and sparse-convolution dependencies.
+python3.12 -m venv "$workspace/submit-env"
 "$workspace/submit-env/bin/python" -m pip install -r "$prod/requirements.txt"
 
 {
