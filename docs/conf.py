@@ -13,7 +13,20 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 myst_enable_extensions = ["colon_fence", "deflist"]
 myst_heading_anchors = 6
 html_theme = "sphinx_rtd_theme"
-html_theme_options = {"collapse_navigation": False, "navigation_depth": 3}
+html_theme_options = {
+    "collapse_navigation": False,
+    "sticky_navigation": True,
+    "navigation_depth": 4,
+    "includehidden": True,
+    "titles_only": False,
+    "logo_only": False,
+    "version_selector": True,
+}
+html_logo = "_static/img/spine-logo-dark.png"
+html_favicon = "_static/img/favicon.ico"
+html_static_path = ["_static"]
+html_css_files = ["css/custom.css"]
+html_js_files = ["js/version.js"]
 html_title = f"spine-prod {release}"
 html_context = {
     "display_github": True,
