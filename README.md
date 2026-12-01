@@ -95,6 +95,7 @@ accessible to the relevant compute and controller hosts.
 ## Guides
 
 - [Quick reference](QUICKREF.md)
+- [Installation and environment lifecycle](docs/installation.md)
 - [Runtime and environments](docs/runtime.md)
 - [Submitting and monitoring jobs](docs/submission.md)
 - [Configuration composition and modifiers](docs/configuration.md)

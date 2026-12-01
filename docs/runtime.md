@@ -1,5 +1,8 @@
 # Runtime and environments
 
+For one-time installation and reusable site environments, see the
+[installation guide](installation.md).
+
 **Python support:** spine-prod supports Python **3.10–3.13**, for submission and campaign control. The compute-side supervisor also supports
 Python 3.9 with only the standard library. Select a supported
 interpreter on the submission host before installing `spine-prod` and
