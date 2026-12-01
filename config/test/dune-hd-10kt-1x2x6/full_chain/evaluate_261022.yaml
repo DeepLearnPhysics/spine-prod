@@ -8,7 +8,7 @@ include:
   - infer/dune-hd-10kt-1x2x6/base/base_260202.yaml
   - infer/dune-hd-10kt-1x2x6/io/io_260202.yaml
   - model/dune-hd-10kt-1x2x6/full_chain/model_261022.yaml
-  - infer/dune-hd-10kt-1x2x6/post/candidate/post_261022.yaml
+  - infer/dune-hd-10kt-1x2x6/post/post_261130.yaml
   - test/common/full_chain/analyzers_v1.yaml
 
 override:

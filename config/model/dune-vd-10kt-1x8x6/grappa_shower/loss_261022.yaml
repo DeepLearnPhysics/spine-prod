@@ -1,0 +1,15 @@
+# Shared HD-derived recipe used by the VD 261117 model.
+__meta__:
+  kind: fragment
+  version: "261022"
+  date: "2026-10-22"
+  description: DUNE-VD candidate grappa_shower loss
+node_loss:
+  provider: shower_primary
+  high_purity: true
+  use_group_pred: true
+  use_closest: true
+edge_loss:
+  provider: channel
+  target: group
+  high_purity: true

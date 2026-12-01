@@ -499,9 +499,18 @@ These resource settings are initial estimates pending the FD-HD smoke test:
 | Deghosting | 4 | 12 global | 50 | 120 h |
 | UResNet-PPN | 4 | 32 per rank | 100 | 72 h |
 | Graph-SPICE | 4 | 32 per rank | 50 | 48 h |
-| Shower GrapPA | 1 | 16 | 50 | 24 h |
+| Shower GrapPA | 4 | 32 per rank (128 global) | 50 | 24 h |
 | Track GrapPA | 1 | 32 | 50 | 16 h |
 | Interaction GrapPA | 1 | 128 | 50 | 8 h |
+
+All FD-HD and FD-VD pipelines request a full GPU node for shower GrapPA,
+with an explicit pipeline override of 32 events per GPU (128 global on four
+GPUs). This is a throughput-tuning starting point: the VD baseline at 16 events
+on one GPU peaked at 4.18 GB allocated and 14.04 GB reserved, with median
+iteration/load times of 81/7 ms. Four-GPU throughput and the larger batch still
+need benchmarking. Learning rate, validation cadence in epochs, and training
+time budgets are unchanged. Existing continuation campaigns retain their saved
+allocation and batch settings; changing world size is not a transparent resume.
 
 The FD-HD smoke run exhausted GPU memory with four events per rank. All FD-HD
 revisions therefore use three events per rank (12 global) for deghosting,
