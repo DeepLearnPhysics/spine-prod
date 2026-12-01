@@ -1,0 +1,18 @@
+__meta__:
+  kind: bundle
+  version: "261130"
+  date: "2026-11-30"
+  description: dune-hd-10kt-1x2x6 full chain trained on MPV/MPR v3
+  training_recipe: "261022"
+  training_set: "MPV/MPR v3"
+  training_description: "MPV events balanced 50/50 between CC-like and NC-like topologies"
+  compatible_with:
+    base: ">=260202"
+    io: ">=260202"
+
+include: model/dune-hd-10kt-1x2x6/full_chain/model_261022.yaml
+
+override:
+  model.weight_path: !download
+    url: https://s3df.slac.stanford.edu/data/neutrino/spine/weights/dune-hd-10kt-1x2x6/dune-hd-10kt-1x2x6_snapshot_261130.ckpt
+    hash: c791420ec0cc9623b2e9c03a063d96fdc5b2d778b6f61ca691ce5d7cb8ab41d2

@@ -9,7 +9,8 @@ The configurations below are for DUNE-HD 10 kt module 1x2x6 datasets. This summa
 All DUNE-HD 10 kt module 1x2x6 configurations use a **hierarchical YAML include system** with composable components:
 
 ### Main Configurations
-- **`full_chain_260626.yaml`**: June 2026, latest DUNE-HD 10 kt module 1x2x6 full-chain configuration
+- **`full_chain_261130.yaml`**: November 2026 release (261022 training recipe), trained on HD MPV/MPR v3, with corrected upstream calibration and public full-chain weights.
+- **`full_chain_260626.yaml`**: June 2026, previous DUNE-HD 10 kt module 1x2x6 full-chain configuration
 - **`full_chain_260510.yaml`**: May 2026, previous DUNE-HD 10 kt module 1x2x6 full-chain configuration
 - **`full_chain_260202.yaml`**: February 2026, older DUNE-HD 10 kt module 1x2x6 full-chain configuration
 
@@ -104,3 +105,16 @@ Known issue(s):
   - Mistake in the drift velocity, which is set x10 too large (undercorrecting for lifetime)
 
 *For more details on each component, see the corresponding YAML files in the subdirectories.*
+
+## Production release 261130
+
+Use `infer/dune-hd-10kt-1x2x6/full_chain_261130.yaml` for the November 30, 2026 model.
+It downloads the public checkpoint with SHA-256 verification and uses the model,
+geometry and upstream calibration from training recipe `261022`.
+
+Training dataset: **DUNE-HD MPV/MPR v3**.
+The MPV component balances **CC-like and NC-like events 50/50**. This describes
+the MPV topology mix, not the ratio of MPV to MPR events.
+
+The release date identifies the trained weights; the training recipe retains its
+original date so it can be reused for later datasets and releases.

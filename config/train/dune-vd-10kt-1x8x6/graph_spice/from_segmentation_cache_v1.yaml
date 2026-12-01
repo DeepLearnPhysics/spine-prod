@@ -1,4 +1,4 @@
-# HD-derived recipe snapshot for the VD 261117 candidate; not a released VD model.
+# Shared HD-derived recipe used by the VD 261117 model.
 __meta__:
   kind: fragment
   description: DUNE-VD 10 kt module 1x8x6 Graph-SPICE training from cached segmentation products

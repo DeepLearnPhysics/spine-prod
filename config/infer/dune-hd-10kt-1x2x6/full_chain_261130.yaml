@@ -1,0 +1,14 @@
+__meta__:
+  kind: bundle
+  version: "261130"
+  date: "2026-11-30"
+  training_set: "MPV/MPR v3"
+  training_recipe: "261022"
+  training_description: "MPV events balanced 50/50 between CC-like and NC-like topologies"
+  description: dune-hd-10kt-1x2x6 production full-chain reconstruction
+
+include:
+  - base/base_260202.yaml
+  - io/io_260202.yaml
+  - model/model_261130.yaml
+  - post/post_261130.yaml
