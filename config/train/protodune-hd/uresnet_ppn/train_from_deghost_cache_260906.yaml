@@ -1,0 +1,13 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: bundle
+  version: "260906"
+  date: "2026-09-06"
+  description: ProtoDUNE-HD 260906 UResNet-PPN training from deghosted cache
+
+include: train/protodune-hd/uresnet_ppn/from_deghost_cache_v1.yaml
+
+model:
+  modules:
+    uresnet_ppn: !include model/protodune-hd/uresnet_ppn/network_260210.yaml
+    uresnet_ppn_loss: !include model/protodune-hd/uresnet_ppn/loss_260210.yaml

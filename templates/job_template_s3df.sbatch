@@ -5,11 +5,28 @@
 #SBATCH --account={{ account }}
 #SBATCH --partition={{ partition }}
 
+{% if nodes|default(1)|int > 1 %}
+#SBATCH --nodes={{ nodes }}
+#SBATCH --ntasks={{ nodes }}
+#SBATCH --ntasks-per-node=1
+#SBATCH --gpus-per-node={{ gpus }}
+{% else %}
 #SBATCH --ntasks=1
 #SBATCH --gpus={{ gpus }}
+{% endif %}
 #SBATCH --cpus-per-task={{ cpus_per_task }}
+{% if mem_per_node is defined %}
+#SBATCH --mem={{ mem_per_node }}
+{% else %}
 #SBATCH --mem-per-cpu={{ mem_per_cpu }}
+{% endif %}
 #SBATCH --time={{ time }}
+{% if continuation_attempt %}
+{% if continuation_attempt.request.min_time %}
+#SBATCH --time-min={{ continuation_attempt.request.min_time }}
+{% endif %}
+#SBATCH --signal=B:USR2@{{ continuation_policy.checkpoint_margin }}
+{% endif %}
 {% if exclusive %}
 #SBATCH --exclusive
 {% endif %}
@@ -105,6 +122,20 @@ echo "Using input files defined in the config"
 echo
 {% endif %}
 
+{% if nodes|default(1)|int > 1 %}
+# One scheduler task per node; torchrun starts the local GPU workers.
+{% if site == 'anl' %}
+export MASTER_ADDR=$(head -n 1 "$PBS_NODEFILE")
+{% else %}
+export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+{% endif %}
+if [ -z "$MASTER_ADDR" ]; then
+    echo "ERROR: Cannot determine the distributed rendezvous node" >&2
+    exit 1
+fi
+{% endif %}
+
+
 # Cap the number Numba threads to 64 (what OpenBLAS was compiled with)
 export NUMBA_NUM_THREADS=64
 echo "NUMBA_NUM_THREADS set to $NUMBA_NUM_THREADS"
@@ -128,22 +159,48 @@ SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD source {{ (larcv_path ~ '/configur
 SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD source {{ (flashmatch_path ~ '/configure.sh')|tojson }}; "
 {% endif %}
 {% endif %}
+# Ignore Python packages installed in the mounted user home.
+SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD export PYTHONNOUSERSITE=1; "
 # Validate the configuration API inside the selected runtime.
-SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD python3 \"{{ basedir }}/scripts/check_spine_version.py\" {{ spine_cmd|default('spine', true) }} || exit \$?; "
+SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD python3 \"{{ basedir }}/scripts/check_spine_version.py\" {% if continuation_attempt %}--require-continuation {% endif %}{{ spine_cmd|default('spine', true) }} || exit \$?; "
 {% if cache_repository %}
 # Fence this logical cache stage before any task publishes a shard. Every
 # array task repeats the same idempotent registration with one shared ID.
-SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD export SPINE_CACHE_PUBLICATION_ID={{ cache_publication_id_shell }}; {{ cache_begin_cmd }} begin {{ cache_repository_shell }} {{ cache_stage_shell }} --publication-id \"\$SPINE_CACHE_PUBLICATION_ID\"; "
+SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD export SPINE_CACHE_PUBLICATION_ID={{ cache_publication_id_shell }}; {{ cache_begin_cmd }} begin {{ cache_repository_shell }} {{ cache_stage_shell }} --publication-id {{ cache_publication_id_shell }} || exit 1; "
 {% endif %}
 {% if custom_command %}
 SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD exec {{ custom_command }}"
 {% else %}
-SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD exec {{ spine_cmd|default('spine', true) }}{% if file_list_pattern and not named_source_args %} -S $TASK_FILE_LIST{% endif %} {{ output_args }} -c {{ config }} --log-dir {{ spine_log_dir|default(log_dir) }}{% if spine_cli_overrides %} {{ spine_cli_overrides }}{% endif %}"
+SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD exec {% if nodes|default(1)|int > 1 %}python3 \"{{ basedir }}/scripts/distributed_launch.py\" --nodes {{ nodes }} --gpus-per-node {{ gpus }} --scheduler slurm -- {% endif %}{{ spine_cmd|default('spine', true) }}{% if file_list_pattern and not named_source_args %} -S $TASK_FILE_LIST{% endif %} {{ output_args }} -c {{ config }} --log-dir {{ spine_log_dir|default(log_dir) }}{% if spine_cli_overrides %} {{ spine_cli_overrides }}{% endif %}"
 {% endif %}
 SINGULARITY_CMD="singularity exec --bind $BIND_PATHS --nv $SPINE_CONTAINER_PATH bash -c '$SINGULARITY_INNER_CMD'"
+{% if nodes|default(1)|int > 1 %}
+RUN_CMD="srun --nodes={{ nodes }} --ntasks={{ nodes }} --ntasks-per-node=1 --kill-on-bad-exit=1 -c ${SLURM_CPUS_PER_TASK:-{{ cpus_per_task }}} $SINGULARITY_CMD"
+{% else %}
 RUN_CMD="$SINGULARITY_CMD"
+{% endif %}
 
-{% if graceful_stop_file %}
+{% if continuation_attempt %}
+# Keep the batch shell responsive and forward only to the supervisor.
+python3 {{ (basedir ~ '/scripts/continuation_runtime.py')|tojson }} \
+    {% if continuation_dir %}--continuation-dir {{ continuation_dir|tojson }} {% endif %}{{ continuation_run_dir|tojson }} {{ continuation_attempt.token|tojson }} \
+    -- bash -c "$RUN_CMD" &
+CONTINUATION_PID=$!
+CONTINUATION_INTERRUPTED=0
+trap 'CONTINUATION_INTERRUPTED=1; kill -USR2 "$CONTINUATION_PID"' USR2
+trap 'CONTINUATION_INTERRUPTED=1; kill -USR1 "$CONTINUATION_PID"' USR1
+trap 'CONTINUATION_INTERRUPTED=1; kill -TERM "$CONTINUATION_PID"' TERM INT
+while true; do
+    CONTINUATION_INTERRUPTED=0
+    wait "$CONTINUATION_PID"
+    EXIT_STATUS=$?
+    if [[ $CONTINUATION_INTERRUPTED -eq 1 && $EXIT_STATUS -gt 128 ]]; then
+        continue
+    fi
+    break
+done
+trap - USR1 USR2 TERM INT
+{% elif graceful_stop_file %}
 # Translate the scheduler signal into a filesystem request. SPINE rank zero
 # polls this marker at safe minibatch boundaries; no signal crosses the
 # container boundary or reaches DDP/DataLoader children.

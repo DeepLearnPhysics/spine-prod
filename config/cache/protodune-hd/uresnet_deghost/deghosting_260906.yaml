@@ -1,0 +1,29 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: bundle
+  version: "260906"
+  date: "2026-09-06"
+  description: Materialize ProtoDUNE-HD 260906 deghosting and calibration products
+
+include: cache/protodune-hd/uresnet_deghost/base_v1.yaml
+
+geo:
+  detector: protodune-hd
+  tag: protodunehdv6
+
+model:
+  modules:
+    uresnet_deghost: !include model/protodune-hd/uresnet_deghost/network_260210.yaml
+
+override:
+  model.modules.chain.stages:
+    - name: deghosting
+      provider: deghost
+      uses: uresnet_deghost
+      config:
+        mode: uresnet
+        charge_rescaling: collection
+    - name: calibration
+      config:
+        mode: apply
+        calibration: !include model/protodune-hd/calibration/calibration_260906.yaml

@@ -19,6 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   overlap-aware interaction targets and explicit orientation supervision.
   Preserve released inference, both cryostat inputs, and run-dependent
   calibration; provide optional reflection/lattice augmentation modifiers.
+- Added a ProtoDUNE-HD training candidate with ProtoDUNE-SP 260906 training
+  and resource defaults, HD geometry, and caller-supplied dataset lists.
+  HD truth conversion now uses the dedicated HD base and IO configs.
+- Native multi-node training on S3DF, NERSC, and Polaris, with fixed-topology
+  checkpoint continuation and automatic S3DF cron hosting.
+- Python 3.10–3.13 submission support, with a standard-library Python 3.9+
+  worker supervisor. Default SPINE runtime updated to 1.5.7.
+- Published HD and VD 261130 production inference bundles with checksummed
+  public full-chain weights and the calibration used by their evaluated models.
+- Added a DUNE-VD 1x8x6 training candidate derived from DUNE-HD 261022,
+  with VD geometry, shared cache/export calibration, grouped evaluation,
+  and VD MPV/MPR v0 input lists.
 - Pipeline launches now accept `--source-list` and `--val-source-list` to
   override declared train/validation source-list variables across all stages.
 - Added SBND canonical models and staged training/cache/evaluation/reporting
@@ -44,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   flash matching.
 
 ### Fixed
+- Container jobs disable Python user-site packages so home-directory installs
+  cannot override the SPINE version and dependencies supplied by the image.
 - Container jobs no longer embed SPINE executables discovered on the submission
   host's PATH. Explicit source overrides and local interactive discovery remain
   supported; regenerate existing batch scripts to pick up the fix.
@@ -51,6 +65,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   avoiding the truncated `{name:` sampler name at runtime.
 
 ### Changed
+- Tuned the ICARUS co_261106 candidate after its completed smoke: track and
+  interaction minibatches of 256, six-hour training caches, and two-hour
+  evaluation. Keep training budgets, GPU counts and scan requests unchanged.
+- Audited DUNE candidate calibration against upstream defaults: use the VD
+  collection gain and explicit DUNE modified-box coefficients for VD and HD.
 - SBND pipelines now target S3DF and use historical SBND training batches as
   starting estimates: 4/25/50/32/32/128 events per GPU for the six trainers.
   Polaris dataset-list paths remain documented placeholders pending S3DF copies.

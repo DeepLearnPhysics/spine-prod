@@ -1,0 +1,33 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: bundle
+  version: "260906"
+  date: "2026-09-06"
+  description: Evaluate the trained ProtoDUNE-HD 260906 full chain
+
+include:
+  - infer/protodune-hd/base/base_260210.yaml
+  - infer/protodune-hd/io/io_260210.yaml
+  - model/protodune-hd/full_chain/model_260906.yaml
+  - infer/protodune-hd/post/post_260210.yaml
+  - test/common/full_chain/analyzers_v1.yaml
+
+override:
+  # This stage emits analyzer CSVs only; reconstruction HDF5 is unnecessary.
+  io.writer:
+
+  # Adapt cluster truth only for metric evaluation.
+  model.network_input.clust_label: clust_label
+
+  # Preserve the raw/deghosted index distinction in evaluation and include
+  # deghosting itself in the semantic confusion counts.
+  post.stages~:
+    update:
+      name: match
+      changes:
+        ghost: true
+  ana.stages~:
+    update:
+      name: segment_eval
+      changes:
+        ghost: true

@@ -499,9 +499,18 @@ These resource settings are initial estimates pending the FD-HD smoke test:
 | Deghosting | 4 | 12 global | 50 | 120 h |
 | UResNet-PPN | 4 | 32 per rank | 100 | 72 h |
 | Graph-SPICE | 4 | 32 per rank | 50 | 48 h |
-| Shower GrapPA | 1 | 16 | 50 | 24 h |
+| Shower GrapPA | 4 | 32 per rank (128 global) | 50 | 24 h |
 | Track GrapPA | 1 | 32 | 50 | 16 h |
 | Interaction GrapPA | 1 | 128 | 50 | 8 h |
+
+All FD-HD and FD-VD pipelines request a full GPU node for shower GrapPA,
+with an explicit pipeline override of 32 events per GPU (128 global on four
+GPUs). This is a throughput-tuning starting point: the VD baseline at 16 events
+on one GPU peaked at 4.18 GB allocated and 14.04 GB reserved, with median
+iteration/load times of 81/7 ms. Four-GPU throughput and the larger batch still
+need benchmarking. Learning rate, validation cadence in epochs, and training
+time budgets are unchanged. Existing continuation campaigns retain their saved
+allocation and batch settings; changing world size is not a transparent resume.
 
 The FD-HD smoke run exhausted GPU memory with four events per rank. All FD-HD
 revisions therefore use three events per rank (12 global) for deghosting,
@@ -726,24 +735,26 @@ export ICARUS_TRAINING_CALIB_DIR=/path/to/versioned/mpvmpr_v05/calibration
 
 Released inference calibration and pre-v05 training recipes remain unchanged.
 
-Training and cache stages operate on complete logical events containing both
-cryostats. They deliberately use unsplit collation: splitting coordinate tensors
-again while retaining event-level `orig_index` and graph-index products would
-break their shared index domain. Raw charge and source parsers read both East
-and West products. Deghosting caches also pass `meta` and `run_info` into the
-run-dependent calibration. Evaluation retains the released cryostat-splitting
-collator and geometry. Events are rejected if either cryostat has 500,000 or
-more reconstructed points; this is a per-cryostat bound, not a combined bound.
+Training, caching, and evaluation share the cryoE-only event domain described
+above. Deghosting caches pass `meta` and `run_info` into the training calibration.
 
-Starting event batches are conservative relative to SBND because each entry
-contains two cryostats: deghosting total batch 8, PPN minibatch 12, Graph-SPICE
-25, shower 12, track 16, and interaction 64. Cache minibatches are respectively
-2, 8, 8, and 128. The first three trainers use four A100s; GrapPA trainers use
-one. Training caches use four tasks and validation caches one; evaluation groups
-files into four tasks. ICARUS retains generous initial wall times (five days for
-deghosting, three days for other trainers, eight hours for caches/evaluation)
-until measured on an ICARUS run. SBND's measured runtimes are not assumed to
-transfer directly. Numba's existing 64-thread compatibility cap is unchanged.
+The co_261106 candidate uses total deghosting batch 16, followed by per-GPU
+minibatches of 32 (PPN), 50 (Graph-SPICE), 64 (shower), 256 (track), and 256
+(interaction). Deghosting, PPN, Graph-SPICE, and shower request four A100s;
+track and interaction request one. Historical training revisions retain their
+original batch defaults. Cache minibatches are 2, 8, 8, and 128 for the four
+successive cache levels.
+
+Training caches use four tasks and validation caches one; evaluation groups
+files into four tasks. The completed candidate smoke measured training-cache
+jobs up to 4h14m, validation-cache jobs up to 69m, and evaluation jobs up to 74m.
+The candidate therefore requests six hours for training caches and two hours
+for validation caches and evaluation. Scan requests remain eight hours because
+the successful smoke scans reused existing records. Training budgets remain
+five days for deghosting and three days for other trainers; export and reporting
+allow 30 minutes. SPINE 1.5.7 is the default runtime. The larger track/interaction
+batches are follow-up settings supported by measured memory headroom, not yet
+benchmarked in a complete campaign.
 
 The candidate keeps both validation halves in its caches, uses `[0.0, 0.5)` for
 training validation, and `[0.5, 1.0)` for final evaluation. Its raw and cached

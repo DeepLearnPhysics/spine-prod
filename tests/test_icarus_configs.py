@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from src.config_manager import ConfigManager
+from src.config import ConfigManager
 from src.pipeline import PipelineDefinition
 from tests.config_migration import fingerprint
 
@@ -198,7 +198,7 @@ def test_pipeline_alignment_sources_and_resources(revision):
             4 if split == "train" else 1
         )
     batches = (
-        [16, 32, 50, 64, 128, 64]
+        [16, 32, 50, 64, 256, 256]
         if revision == "co_261106"
         else [8, 12, 25, 12, 16, 64]
     )
@@ -258,8 +258,9 @@ def test_candidate_targets_calibration_and_augmentation():
             "particle_graphs",
         ):
             assert stages[f"cache_{split}_{step}"]["time"] == (
-                "08:00:00" if split == "train" else "02:00:00"
+                "06:00:00" if split == "train" else "02:00:00"
             )
+    assert stages["evaluate_full_chain"]["time"] == "02:00:00"
     configs = {name: load(s["config"]) for name, s in stages.items()}
     latest = load("model/icarus/full_chain/model_co_260501.yaml")["model"]["modules"]
     candidate = configs["export_full_chain_weights"]["model"]["modules"]

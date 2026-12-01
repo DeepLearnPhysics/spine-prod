@@ -7,4 +7,5 @@ include:
   - model/icarus/grappa_inter/model_co_261106.yaml
   - train/icarus/grappa_inter/from_particle_cache_v1.yaml
 override:
+  io.loader.minibatch_size: 256
   io.loader.num_workers: 8

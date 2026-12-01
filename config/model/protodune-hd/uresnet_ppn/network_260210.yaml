@@ -1,0 +1,9 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: fragment
+  version: "260210"
+  date: "2026-02-10"
+  description: ProtoDUNE-HD 260210 composed UResNet-PPN network
+
+uresnet: !include model/protodune-hd/uresnet/network_260210.yaml
+ppn: !include model/common/uresnet_ppn/ppn_v1.yaml

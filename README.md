@@ -2,13 +2,17 @@
 
 [![CI](https://github.com/DeepLearnPhysics/spine-prod/actions/workflows/ci.yml/badge.svg)](https://github.com/DeepLearnPhysics/spine-prod/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/DeepLearnPhysics/spine-prod/branch/main/graph/badge.svg)](https://codecov.io/gh/DeepLearnPhysics/spine-prod)
-[![Python](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/downloads/)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/downloads/)
 
 A production system for running [SPINE](https://github.com/DeepLearnPhysics/SPINE) (Scalable Particle Imaging with Neural Embeddings) reconstruction on HPC clusters with SLURM- and PBS-based batch systems.
 
 ## Overview
 
 SPINE is a deep learning-based reconstruction framework for liquid argon time projection chamber (LArTPC) detectors. This production system provides tools for running SPINE at scale on large datasets using scheduler-managed job arrays.
+
+For opt-in training across scheduler allocations, see the
+[continuation guide](docs/training-continuation.md) for runtime requirements,
+storage setup, scheduling policy, and controller operations.
 
 ## Quick Start
 
@@ -23,15 +27,35 @@ cd spine-prod
 source configure.sh
 ```
 
+**Python support:** spine-prod supports Python **3.10–3.13**, including helpers
+executed inside the SPINE container (currently Python 3.10). Select a supported
+interpreter on the submission host before installing `requirements.txt` and
+running `submit.py`; `configure.sh` does not activate a Python environment.
+
+Available site options reported in November 2026:
+
+| Site | Supported interpreter options |
+| --- | --- |
+| S3DF | Python 3.12 (also has 3.9, below our minimum) |
+| NERSC | Python 3.11 |
+| Polaris / Aurora | Python 3.11 or 3.13 |
+
+The default login-node Python may still be 3.6. Verify the selected interpreter
+with `python3 --version` after activating your environment. Continuation
+controllers also need access to that environment. For the multi-node smoke
+helper, you can explicitly select it with
+`SPINE_PROD_PYTHON=/path/to/environment/bin/python`.
+
 **SPINE Version Control:** Production jobs now run entirely from a tagged SPINE
 container image. The repository default release is recorded in
 `DEFAULT_SPINE_VERSION`; `configure.sh` exports `SPINE_CONTAINER_VERSION` from
 that value and derives the registry tag and default S3DF Singularity image path.
 This container packages SPINE, OpT0Finder, and runtime dependencies, and jobs
 invoke the container-provided `spine` executable directly.
-The current default is SPINE v1.4.0. Maintained configurations require SPINE
-v1.4.0 or later. Launchers check the selected executable after environment
-setup, inside the container when applicable. See the [migration notes](MIGRATION_1_4.md)
+Maintained configurations require SPINE v1.4.4 or later; continuation also
+requires the runtime capability described in the continuation guide. Launchers
+check the selected executable after environment setup, inside the container
+when applicable. See the [migration notes](MIGRATION_1_4.md)
 for ordered stages, named modifiers, and compatibility changes.
 
 **Alternative Container Location:** You can override the local `.sif` path or
@@ -153,8 +177,8 @@ change output routing. If secondary entries run out, the last processed primary
 file may have a partial output and subsequent files produce no output. Use
 `--set base.split_output=false` to combine a task's events into one output instead.
 
-The default runtime is SPINE 1.4.5; the minimum supported version remains 1.4.4.
-The supported runtime includes primary-only
+The default runtime is SPINE 1.5.7, which supports training continuation.
+The baseline minimum for other workflows remains SPINE 1.4.4, which includes primary-only
 joint output routing, training-compatible shower-primary reporting, overall
 semantic recall, and initial validation/checkpoint selection before training.
 Explicit runtime overrides must provide SPINE 1.4.4 or newer.
@@ -219,7 +243,10 @@ Batch jobs and forced interactive container runs resolve SPINE executables insid
 the container, without selecting installations from the submission host's `PATH`.
 This also applies to report, filter, and cache jobs. Explicit `--spine-path` or
 `SPINE_LOCAL_PATH` overrides still select a custom installation. Regenerate
-existing batch scripts to apply this behavior.
+existing batch scripts to apply this behavior. Container jobs also set
+`PYTHONNOUSERSITE=1` to ignore Python user-site packages in mounted home
+directories. Dependencies must be available in the image or through explicit
+source/PYTHONPATH overrides; local interactive execution is unchanged.
 
 ```bash
 ./submit.py --spine-path /path/to/spine -I --interactive-runtime local --config infer/generic/latest --source test.root --world-size 0
@@ -273,6 +300,7 @@ spine-prod/
 │   ├── generic/              # Generic detector workflow revisions
 │   │   └── uresnet_ppn_to_graph_spice_240805.yaml
 │   ├── nd-lar/               # ND-LAr cached full-chain training
+│   ├── protodune-hd/         # HD candidate with SP defaults; supply dataset lists
 │   ├── protodune-sp/         # ProtoDUNE-SP cached full-chain training
 │   └── icarus_production_example.yaml
 │
@@ -684,6 +712,57 @@ stages:
     profile: s3df_milano
     ntasks: 20
 ```
+
+Switch an existing pipeline between sites with `--site s3df`, `--site nersc`,
+or `--site alcf` (Polaris). The correspondence in `templates/profiles.yaml`
+maps CPU, single-GPU, and full-GPU-node profiles while preserving stage times,
+scan parallelism, model settings, and dependencies. Launch resource overrides
+apply last. Profiles requiring more GPU memory than the destination provides
+are rejected; allocation correspondence does not imply identical performance.
+
+```bash
+./submit.py --pipeline pipelines/dune-vd-10kt-1x8x6/full_chain_261117.yaml \
+  --site nersc --account YOUR_PROJECT --workspace /path/to/vd-run \
+  --continuation-dir "$SCRATCH/vd-state" \
+  --cache-dir "$SCRATCH/vd-cache" \
+  --source-list /path/to/train_file_list.txt \
+  --val-source-list /path/to/test_file_list.txt --dry-run
+```
+
+Preflight checks every selected stage before submitting any jobs, including in
+`--dry-run`. With `--site`, training stages automatically use continuation:
+the original YAML `time` (or source profile time) becomes the total runtime budget.
+An explicit `continuation.runtime_budget` takes precedence. Allocation ceilings
+are bounded by the destination queue's hard limit; the total budget is preserved.
+CLI `--time` overrides only the allocation ceiling, not the inherited budget.
+Site-level `continuation_defaults` supply chunk preferences, bounded by each stage's allocation ceiling. Explicit CLI `--time`
+and stage continuation preferences are validated rather than silently shortened.
+NERSC cache stages default to up to 100 tasks with one-hour requests, unless
+explicit file grouping or a launch walltime override is supplied. Other
+non-continuation stages retain their requested time and fail if it exceeds limits.
+
+The HD 261022 and VD 261117 pipelines use this default for all six training stages.
+Without `--site`, ordinary submission semantics remain unchanged unless continuation
+is explicitly configured. On NERSC, `--continuation-dir` in the command above must point to Scratch. Its 120-hour and
+72-hour budgets become at most 48-hour allocations, requesting 1–24-hour grants
+by default. Shorter training stages retain their smaller ceilings. This is an
+initial scheduling policy, not a measured optimum. Budget exhaustion blocks
+consumers unless explicitly accepted. S3DF automatically registers its controller
+on `sdfcron001`; Polaris still requires externally hosted periodic advancement. See [training continuation](docs/training-continuation.md).
+
+The central `sites` table records queue/QOS allocation limits and their sources.
+Known limits also apply to ordinary batch, filter, and report submissions.
+S3DF limits are currently unknown (`null`), not unlimited; populate them from
+local scheduler policy. These static checks do not replace live scheduler policy,
+account eligibility, or queue availability. Polaris capacity currently allows
+168 hours but limits each user to two queued/running jobs and one running job;
+site selection does not throttle submissions. Portable training supports multiple
+nodes with `--nodes`; other stages retain their own allocations. See
+[multi-node training](docs/multi-node-training.md).
+Accounts, data lists, software paths, and workspaces must be valid at the target
+site; no files are transferred. NERSC requires an explicit account; Polaris
+uses its configured project unless overridden. CPU stages on Polaris use its
+GPU-equipped nodes.
 
 `workspace` defines the pipeline's shared output root and is available as the
 reserved `${workspace}` variable. Declaring `workspace: null` keeps a checked-in

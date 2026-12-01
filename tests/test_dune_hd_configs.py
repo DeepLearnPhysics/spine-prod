@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.config_manager import ConfigManager
+from src.config import ConfigManager
 from src.pipeline import PipelineDefinition
 from tests.config_migration import fingerprint
 
@@ -48,7 +48,7 @@ def test_released_inference_is_unchanged(version):
 def test_latest_still_selects_released_inference(tmp_path):
     generated = ConfigManager(ROOT).create_latest_config("dune-hd-10kt-1x2x6", tmp_path)
     latest = spine_config.load_config_file(generated, download=False)
-    released = load("infer/dune-hd-10kt-1x2x6/full_chain_260626.yaml")
+    released = load("infer/dune-hd-10kt-1x2x6/full_chain_261130.yaml")
     assert fingerprint(latest, CONFIG) == fingerprint(released, CONFIG)
 
 
@@ -110,7 +110,7 @@ def test_candidate_calibrates_charge_before_recombination_without_double_scaling
         cache["model"]["modules"]["chain"]["stages"][1]["config"]["calibration"]
         == calibration
     )
-    candidate_post = load("infer/dune-hd-10kt-1x2x6/post/candidate/post_261022.yaml")
+    candidate_post = load("infer/dune-hd-10kt-1x2x6/post/post_261130.yaml")
     assert "calibration" not in {
         stage["name"] for stage in candidate_post["post"]["stages"]
     }

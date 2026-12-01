@@ -14,7 +14,7 @@ collections:
     - name: train
       source_list: ${train_source_list}
       cache_tasks: 4
-      cache_time: "08:00:00"
+      cache_time: "06:00:00"
       cache_dir: ${workspace}/cache/train
       cache_repository: ${workspace}/cache/train.spine-cache
       entry_filter: ${workspace}/filter/train/accepted.yaml
@@ -275,7 +275,7 @@ stages:
   - name: evaluate_full_chain
     depends_on: [export_full_chain_weights]
     config: test/icarus/full_chain/evaluate_co_261106.yaml
-    time: "08:00:00"
+    time: "02:00:00"
     source_list: ${validation_source_list}
     entry_fraction_range: [0.5, 1.0]
     run_dir: ${workspace}/metrics/full_chain/raw
