@@ -359,7 +359,7 @@ def test_shell_trap_supervisor_and_launcher_handle_repeated_pause(tmp_path):
         + "'\n"
     )
     scheduler.chmod(0o755)
-    # Use the same interpreter/dependencies as pytest on the compute-host side.
+    # The worker uses the compute host interpreter, independent of submission.
     (bindir / "python3").symlink_to(sys.executable)
     child = tmp_path / "child.py"
     child.write_text(
@@ -1117,6 +1117,32 @@ def test_retry_cache_requires_inactive_failed_jobs(tmp_path, monkeypatch, mode):
     assert updated["retry_history"][0]["previous_time"] == "08:00:00"
     assert result["records"][1] == downstream
     assert result["generation"] == 5
+
+
+@pytest.mark.parametrize("original_time", [None, "08:00:00"])
+def test_cache_retry_without_time_override(tmp_path, monkeypatch, original_time):
+    options = {"cache_repository": str(tmp_path / "cache")}
+    if original_time is not None:
+        options["time"] = original_time
+    record = dict(
+        name="cache", status="failed", scheduler="slurm", jobs=["11"], options=options
+    )
+    path = tmp_path / "pipeline.json"
+    storage.atomic_json(path, dict(state="active", generation=0, records=[record]))
+    monkeypatch.setattr(
+        pipeline,
+        "accounting",
+        lambda *_: dict(success=False, status="FAILED", seconds=600),
+    )
+
+    pipeline.operate(path, "retry-cache", "cache")
+
+    updated = storage.read(path)["records"][0]
+    assert updated["status"] == "waiting"
+    assert updated["jobs"] == []
+    assert updated["options"] == dict(options, retry=True)
+    assert updated["retry_history"][0]["previous_time"] == original_time
+    assert updated["retry_history"][0]["jobs"] == ["11"]
 
 
 def test_cache_retry_submits_new_attempt_in_existing_directory(

@@ -10,13 +10,17 @@ existing scheduler dependencies.
 
 ## Runtime requirements
 
-The submission host requires Python 3.9 or newer and `requirements.txt`. On
+The submission host requires Python 3.10 or newer and `requirements.txt`. On
 NERSC, load the Python module before submitting. The controller retains that
 Python executable for unattended invocations.
 
+The compute-side supervisor uses the worker host’s `python3` and requires only
+Python 3.9+ and the standard library. It does not reuse the login node’s Python
+path. Submission and the periodic controller still require Python 3.10+.
+
 The training runtime must provide **SPINE continuation capability 2**, including
-pending-validation replay. **SPINE 1.5.0** provides this support and is the
-default runtime selected by `DEFAULT_SPINE_VERSION`. The implementation is
+pending-validation replay. SPINE 1.5.0 introduced this support; **SPINE 1.5.7**
+is the default runtime selected by `DEFAULT_SPINE_VERSION`. The implementation is
 maintained in SPINE. Check the executable inside the selected training environment:
 
 ```bash
@@ -190,9 +194,37 @@ python3 scripts/continue_training.py status \
   "$SCRATCH/training-run-state/.spine-prod/continuation_pipeline.json"
 ```
 
-**Polaris and S3DF require an externally hosted periodic invocation**; automatic
-hosting is currently implemented only for NERSC. Their launch output explains
-this requirement. The generated tick script is also available for recovery:
+**S3DF submission automatically registers a regular cron entry on `sdfcron001`.**
+Submit from the usual interactive node; noninteractive SSH is used only for
+preflight and schedule management. Cron runs the controller locally every minute,
+without an SSH session or GPU allocation. Registration uses `BatchMode=yes` and
+strict host-key checking: establish trusted access to `sdfcron001` beforehand.
+Authentication or preflight failures stop submission before training starts.
+Dry-run describes registration but does not connect or modify crontab.
+
+Preflight verifies the submission interpreter and dependencies on the cron host,
+Slurm/cron utilities, and shared state storage. The cron entry explicitly sets
+Slurm's PATH and uses a nonblocking `flock` so scheduled invocations cannot pile up.
+Each pipeline retains its submission interpreter and selected container/source.
+The selected Python executable (for example `/usr/bin/python3.12`) must exist
+on both interactive and cron hosts; compute workers independently use Python 3.9+.
+
+Account registries and controller logs live under
+`~/.spine-prod/automation/s3df/ACCOUNT/`. Existing cron entries are preserved and
+backed up before changes; installation is verified. Finished or blocked campaigns
+retire their managed timer when no registered pipeline needs monitoring. Missing
+state delays retirement, and explicit recovery operations re-register the timer.
+Inspect the schedule from your interactive node with:
+
+```bash
+ssh -o BatchMode=yes sdfcron001 crontab -l
+```
+
+No manual polling loop is needed on S3DF. Use a fresh workspace for the automated
+smoke test and check both pipeline completion and retirement of its cron entry.
+
+**Polaris still requires an externally hosted periodic invocation.**
+The generated tick script remains available for recovery on every site:
 
 ```bash
 bash /path/to/continuation-dir/.spine-prod/advance.sh
@@ -335,8 +367,9 @@ checkout for the controller; do not downgrade it after enabling concurrency.
 
 Explicit profiles are
 required; stage slicing, automatic cleanup, and changes in GPU world size are
-unsupported. Missing scheduler history blocks advancement. Polaris shrink-to-fit
-and multi-node restart behavior require site validation.
+unsupported. Missing scheduler history blocks advancement. Polaris shrink-to-fit requires site validation. Multi-node training uses a fixed
+node/GPU count across attempts; validate pause/resume on each site before production use.
+See [multi-node training](multi-node-training.md).
 
 Regression tests live in `tests/continuation/`; native training and validation
 replay tests live in SPINE. Before a new deployment, exercise pause/resume and
