@@ -1,6 +1,6 @@
 # Submitting and monitoring jobs
 
-Install `spine-prod` first; see the [quick start](../README.md).
+Install `spine-prod` first; see the [quick start](https://github.com/DeepLearnPhysics/spine-prod/blob/main/README.md).
 Use `sprod submit --help` for the complete option reference.
 
 ## Submission examples

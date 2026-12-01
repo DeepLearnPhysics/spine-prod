@@ -6,7 +6,7 @@ training is a persistent experiment that may span several scheduler jobs. Use
 an explicit `--run-dir` for training and validation so that checkpoints, CSV
 logs, TensorBoard events, and submission records remain associated.
 
-### Start a Training Run
+## Start a Training Run
 
 The training configuration owns the model, data loader, optimizer, total epoch
 count, checkpoint interval, and optional on-the-fly validation. SPINE
@@ -88,7 +88,7 @@ current scheduler logs available directly from the run root.
 Use sibling run directories such as `default`, `augment`, and `ablate` for
 comparable variants of one experiment.
 
-### Resume Training
+## Resume Training
 
 If training is interrupted, resume the same run explicitly:
 
@@ -120,7 +120,7 @@ The configured epoch count remains the total target, not a number of additional
 epochs. To extend a run without changing the stored configuration file, pass a
 runtime override such as `--epochs 400` when resuming.
 
-### Gracefully Complete Training
+## Gracefully Complete Training
 
 SPINE versions with graceful-training control can accept the current training
 progress without canceling the downstream workflow. The following command asks
@@ -154,7 +154,7 @@ version that lacks the graceful ``SIGUSR1`` training handler; such a process
 will terminate unsuccessfully instead of checkpointing. Use ``--dry-run`` to
 inspect the scheduler command without signaling the job.
 
-### Run Validation Independently
+## Run Validation Independently
 
 Attach standalone validation to the training run:
 
@@ -196,7 +196,7 @@ only the training command. Standalone validation remains useful for legacy
 runs, alternate datasets, and checkpoints produced without integrated
 validation or after changing the validation policy.
 
-### Compare Training Runs
+## Compare Training Runs
 
 The primary CSV layout can be passed directly to SPINE's `TrainDrawer`:
 

@@ -23,13 +23,13 @@ that does **not** establish support for its accelerator/runtime stack. The
 validated ALCF training workflow here is Polaris. Do not reuse a venv across
 sites or machines with incompatible Python installations.
 
-From a checked-out release or reviewed commit:
+For a published release:
 
 ```bash
 # S3DF; choose an absolute shared path that you own.
 ENV=/sdf/data/neutrino/YOUR_PROJECT/software/spine-prod-CAMPAIGN
 python3.12 -m venv "$ENV"
-"$ENV/bin/python" -m pip install /absolute/path/to/spine-prod
+"$ENV/bin/python" -m pip install spine-prod
 "$ENV/bin/sprod" --version
 "$ENV/bin/sprod" paths
 ```
@@ -37,8 +37,11 @@ python3.12 -m venv "$ENV"
 On NERSC or Polaris, use the selected `python3 -m venv` and a site-local shared
 path instead. A regular installation bundles the configuration/pipeline/template
 files: the source checkout is not needed for ordinary operation afterward.
-Until a package release is published, install from the checkout or a built wheel;
-do not assume `pip install spine-prod` from the public index has this CLI.
+Until the first package release is published, replace that install command with
+`"$ENV/bin/python" -m pip install /absolute/path/to/spine-prod` using the reviewed
+checkout, or install a built wheel. The public index does not yet establish
+availability of this CLI. For reproducibility, pin `spine-prod==X.Y.Z` once
+that version is released.
 
 For development, `pip install -e /path/to/spine-prod` links to the checkout.
 That is convenient for edits but also makes a checkout change visible to queued
@@ -70,7 +73,7 @@ S3DF `neutrino:ml-dev`, NERSC your allocation (for example `m5252`), or Polaris
 See [runtime overrides](runtime.md) and [continuation storage and automation](training-continuation.md).
 
 For joint ROOT inputs, install the optional dependency once with
-`pip install '/path/to/spine-prod[joint]'`. Host-side asset preloading additionally
+`pip install "spine-prod[joint]"`. Host-side asset preloading additionally
 needs SPINE's configuration API. Neither is required for ordinary non-joint job
 submission; compute-side SPINE comes from its image.
 

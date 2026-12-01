@@ -11,22 +11,30 @@ A production system for running [SPINE](https://github.com/DeepLearnPhysics/SPIN
 Use Python **3.10–3.13** on the submission host. Select that interpreter before
 installation; sourcing `configure.sh` does not activate a Python environment.
 
+For a published release:
+
 ```bash
-git clone https://github.com/DeepLearnPhysics/spine-prod.git
-cd spine-prod
-python3 -m pip install -e .
+python3 -m venv /shared/path/to/spine-prod-env
+source /shared/path/to/spine-prod-env/bin/activate
+python -m pip install spine-prod
 sprod --help
 ```
 
-Use `python3 -m pip install .` for a regular installation. Wheels include the
-maintained configurations, pipelines, scheduler templates, and runtime defaults.
-Editable installs use the files in the checkout. `python3 -m spine_prod` is
-an alternative to the `sprod` executable.
+**Release setup is being prepared:** until the first PyPI upload, install the
+reviewed checkout with `python -m pip install /path/to/spine-prod`. Developers
+can use `python -m pip install -e .` for an editable checkout. Regular installs
+bundle configurations, pipelines, templates, and runtime defaults.
+`python -m spine_prod` is equivalent to `sprod`.
+
+See the [documentation home](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/index.md) and
+[site installation guide](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/installation.md). The intended hosted site is
+[Read the Docs](https://spine-prod.readthedocs.io/); its one-time project setup
+is described in the [release guide](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/releasing.md).
 
 Submission uses the configured SPINE container; installing the full SPINE GPU
 stack on the login node is unnecessary. Preloading assets and development tests
 need SPINE's configuration API on the host. The default runtime version lives in
-[`DEFAULT_SPINE_VERSION`](DEFAULT_SPINE_VERSION); see [runtime setup](docs/runtime.md)
+[`DEFAULT_SPINE_VERSION`](https://github.com/DeepLearnPhysics/spine-prod/blob/main/DEFAULT_SPINE_VERSION); see [runtime setup](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/runtime.md)
 for image overrides, local SPINE checkouts, and site-specific environments.
 
 ## Start a job
@@ -48,10 +56,10 @@ sprod --pipeline dune-vd-10kt-1x8x6/full_chain_261117.yaml \
 
 A dry run writes local run metadata and scripts. Use a fresh workspace when
 starting the actual campaign. Pipeline dataset, calibration, and resource
-assumptions are documented in the [pipeline catalog](pipelines/README.md).
+assumptions are documented in the [pipeline catalog](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/pipeline-catalog.md).
 Add `--site nersc` to map resources and enable bounded training allocations;
 NERSC also requires `--continuation-dir` on Scratch. See the
-[continuation guide](docs/training-continuation.md) before starting a campaign.
+[continuation guide](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/training-continuation.md) before starting a campaign.
 
 ## Commands
 
@@ -70,7 +78,7 @@ Each command accepts `--help`; use `sprod submit --help` for submission options.
 The root `submit.py` remains a thin submission entry point after installation.
 Former operational entry points under `scripts/` are removed. Keep active
 campaigns on their original checkout until completion: generated jobs and cron
-entries retain the old paths. See [migration of active campaigns](docs/training-continuation.md#migrating-to-the-packaged-cli).
+entries retain the old paths. See [migration of active campaigns](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/training-continuation.md#migrating-to-the-packaged-cli).
 
 ## Configuration and storage
 
@@ -94,19 +102,21 @@ accessible to the relevant compute and controller hosts.
 
 ## Guides
 
-- [Quick reference](QUICKREF.md)
-- [Installation and environment lifecycle](docs/installation.md)
-- [Runtime and environments](docs/runtime.md)
-- [Submitting and monitoring jobs](docs/submission.md)
-- [Configuration composition and modifiers](docs/configuration.md)
-- [Training and validation](docs/training.md)
-- [Pipeline submission and restart](docs/pipelines.md)
-- [Training across allocations](docs/training-continuation.md)
-- [Multi-node training](docs/multi-node-training.md)
-- [Detector pipeline catalog](pipelines/README.md)
-- [Inference configurations](config/infer/README.md), [model definitions](config/model/README.md), and [training recipes](config/train/README.md)
-- [Development](docs/development.md) and [cluster smoke tests](tests/README.md)
+- [Quick reference](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/quick-reference.md)
+- [Installation and environment lifecycle](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/installation.md)
+- [Runtime and environments](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/runtime.md)
+- [Submitting and monitoring jobs](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/submission.md)
+- [Configuration composition and modifiers](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/configuration.md)
+- [Training and validation](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/training.md)
+- [Pipeline submission and restart](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/pipelines.md)
+- [Training across allocations](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/training-continuation.md)
+- [Multi-node training](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/multi-node-training.md)
+- [Detector pipeline catalog](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/pipeline-catalog.md)
+- [Inference configurations](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/inference.md), [model definitions](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/models.md), and [training recipes](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/training-recipes.md)
+- [Development](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/development.md) and [cluster smoke tests](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/testing.md)
 
 Report problems through [GitHub issues](https://github.com/DeepLearnPhysics/spine-prod/issues).
 See [SPINE](https://github.com/DeepLearnPhysics/spine) for reconstruction documentation
 and [spine-db](https://github.com/DeepLearnPhysics/spine-db) for production metadata tooling.
+
+Licensed under the [MIT license](https://github.com/DeepLearnPhysics/spine-prod/blob/main/LICENSE).

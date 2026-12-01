@@ -6,7 +6,7 @@ versioned `.yaml` files such as `infer/icarus/full_chain_co_260501.yaml` or
 detector shorthands such as `infer/icarus` or `infer/icarus/latest`, which
 generate a composite YAML config at submission time.
 
-### Config Organization
+## Config Organization
 
 ```
 <family>/<detector-or-scope>/
@@ -20,7 +20,7 @@ For example, `convert/icarus/truth_*.yaml` uses modifiers under
 modifiers under `train/generic/modifier/`. Explicit modifier file paths remain
 available for intentional cross-family composition.
 
-### Example: ICARUS Configurations
+## Example: ICARUS Configurations
 
 ```bash
 # Latest composite request (generated at submission time)
@@ -113,7 +113,7 @@ Two calibration cases deliberately retain the supported mapping form:
 
 Keep these mapping forms until a replacement preserves modifier composition.
 The optional SBND `predeghost_scale` modifier defaults to **1.03**; production
-bases do not enable it. See the [SBND example](../config/infer/sbnd/README.md#pre-deghosting-charge-scale).
+bases do not enable it. See the [SBND example](detectors/sbnd.md#pre-deghosting-charge-scale).
 
 ## Data modifier compatibility
 

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.26"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,10 +7,20 @@ name = "spine-prod"
 dynamic = ["version"]
 description = "SPINE production configuration and HPC workflow orchestration"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "DeepLearnPhysics Collaboration"}]
 requires-python = ">=3.10"
 dependencies = ["jinja2>=3.0.0", "pyyaml>=5.0.0"]
 
+[project.urls]
+Homepage = "https://github.com/DeepLearnPhysics/spine-prod"
+Repository = "https://github.com/DeepLearnPhysics/spine-prod"
+Documentation = "https://spine-prod.readthedocs.io/"
+"Bug Tracker" = "https://github.com/DeepLearnPhysics/spine-prod/issues"
+
 [project.optional-dependencies]
+docs = ["sphinx>=7,<9", "myst-parser>=3,<5", "sphinx-rtd-theme>=3,<4", "sphinx-copybutton>=0.5,<1"]
 joint = ["uproot>=5.0.0"]
 dev = [
     "uproot>=5.0.0", "pytest>=6.0.0", "pytest-cov>=2.10.0",
@@ -35,7 +45,7 @@ packages = ["src/spine_prod"]
 "DEFAULT_SPINE_VERSION" = "spine_prod/data/DEFAULT_SPINE_VERSION"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/config", "/pipelines", "/templates", "/tests", "/docs", "/examples", "/configure.sh", "/DEFAULT_SPINE_VERSION", "/submit.py", "/requirements*.txt", "/README.md", "/QUICKREF.md", "/CHANGELOG.md", "/pyproject.toml"]
+include = ["/src", "/config", "/pipelines", "/templates", "/tests", "/docs", "/examples", "/configure.sh", "/DEFAULT_SPINE_VERSION", "/submit.py", "/requirements*.txt", "/README.md", "/LICENSE", "/QUICKREF.md", "/CHANGELOG.md", "/pyproject.toml"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"

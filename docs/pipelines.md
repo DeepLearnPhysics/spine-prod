@@ -3,7 +3,7 @@
 
 Pipelines allow you to chain multiple processing stages with automatic dependency management.
 
-### Pipeline Definition
+## Pipeline Definition
 
 Create a YAML file in `pipelines/`:
 
@@ -123,7 +123,7 @@ This produces the concrete `cache_train` and `cache_validation` stages. It is
 load-time shorthand only: dependencies still name concrete stages explicitly,
 and each expanded stage remains an independent scheduler job.
 
-### Submit Pipeline
+## Submit Pipeline
 
 ```bash
 sprod \
@@ -151,7 +151,7 @@ must be configured in YAML. Unsupported pipeline CLI options and unknown YAML
 fields fail before any jobs are submitted. `--spine` is an explicit alias for
 `--spine-path`.
 
-### Restart a Pipeline
+## Restart a Pipeline
 
 After canceling or confirming termination of a failed pipeline submission,
 restart it at the first failed stage while retaining its workspace:
@@ -238,4 +238,4 @@ The report stage waits for all metric inference jobs, records dataset,
 selection, and checkpoint provenance, and writes plots plus `summary.json` under
 `metrics/full_chain/report/artifacts`.
 
-See the [pipeline catalog](../pipelines/README.md) for detector recipes, data assumptions, and defaults.
+See the [pipeline catalog](pipeline-catalog.md) for detector recipes, data assumptions, and defaults.

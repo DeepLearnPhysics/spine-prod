@@ -1,0 +1,65 @@
+name: Build and publish package
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install build tools
+        run: python -m pip install build twine
+      - name: Check release tag against package version
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import runpy
+          version = runpy.run_path("src/spine_prod/version.py")["__version__"]
+          assert os.environ["RELEASE_TAG"] == f"v{version}", "Tag must match package version"
+          PY
+      - name: Build sdist and wheel from sdist
+        run: python -m build
+      - name: Validate distribution metadata
+        run: python -m twine check --strict dist/*
+      - name: Install and exercise the wheel outside the checkout
+        run: |
+          python -m pip install dist/*.whl
+          cd "$(mktemp -d)"
+          python "$GITHUB_WORKSPACE/tests/packaging/check_installed_package.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/spine-prod
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+      - name: Publish to PyPI with Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1

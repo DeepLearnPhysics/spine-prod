@@ -60,7 +60,7 @@ pre-commit install
 pytest
 
 # Run config validation tests only
-pytest tests/test_config_validation.py
+pytest tests/configurations/test_config_validation.py
 
 # Run with coverage
 pytest --cov=src/spine_prod --cov-branch --cov-report=html
@@ -97,10 +97,33 @@ CI checks Python 3.10–3.13, standard-library-only worker execution on Python 3
 and a wheel installed outside the checkout. Production Python requires 100%
 line and branch coverage. Manager smoke tests requiring optional PyTorch skip
 when that dependency is absent; cluster execution is covered by the separate
-[deployment smoke](../tests/README.md).
+[deployment smoke](testing.md).
 
 Historical fingerprint fixtures retain their original names (including
 `spine140_baseline.json`) so their provenance stays clear. They remain active
 regressions; migration-era audit counts are not current test-suite totals.
 
-See [source organization](../src/spine_prod/README.md) for package boundaries.
+See [source organization](architecture.md) for package boundaries.
+
+## Test organization
+
+Tests mirror package boundaries where possible:
+
+| Location | Coverage |
+| --- | --- |
+| `tests/cli/` | Public command dispatch, submission parsing, runtime version checks |
+| `tests/client/` | Slurm/PBS clients |
+| `tests/submission/` | Rendering and submission integration, runtime and container behavior |
+| `tests/pipeline/` | Pipeline definitions and cache/storage routing |
+| `tests/continuation/` | State, scheduling, runtime, recovery, and site automation |
+| `tests/test_<module>.py` | Corresponding top-level package modules |
+| `tests/configurations/` | Detector YAML, composition, calibration, and scientific regression contracts |
+| `tests/fixtures/` | Shared reference data |
+| `tests/packaging/` | Installed-distribution checks run outside the checkout |
+| `tests/deployment/` | Real cluster smoke helpers and their regression tests |
+
+Configuration tests stay distinct from Python unit tests because they validate
+resources under `config/` and `pipelines/`, not a single Python module. Existing
+submission integration tests remain grouped rather than being split merely to
+match filenames. Run `pytest` from the repository root to collect all unit and
+configuration tests; cluster helpers require explicit invocation.

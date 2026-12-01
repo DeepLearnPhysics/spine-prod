@@ -47,7 +47,7 @@ Use the environment overrides above to select a different image. Contributors
 change `DEFAULT_SPINE_VERSION` when updating the maintained default; users of an
 installed wheel should not edit files inside site-packages.
 
-### Interactive Mode
+## Interactive Mode
 
 Interactive mode (`--interactive` or `-I`) runs SPINE processing directly in your current shell without submitting to the batch scheduler. This is particularly useful for:
 
@@ -99,7 +99,7 @@ source/PYTHONPATH overrides; local interactive execution is unchanged.
 sprod --spine-path /path/to/spine -I --interactive-runtime local --config infer/generic/latest --source test.root --world-size 0
 ```
 
-### EAF Interactive Container Setup
+## EAF Interactive Container Setup
 
 On EAF, Apptainer may be provided from CVMFS rather than as `apptainer` on
 `PATH`. Interactive container mode can be pointed at that executable directly,
@@ -118,7 +118,7 @@ Defaults exported by `configure.sh`:
 - `SPINE_PROD_CONFIGURED` - Marker that the shell environment was configured
 - `SPINE_CONFIG_PATH` - Configuration search path
 - `SPINE_CACHE_DIR` - Downloaded weights; defaults to `$XDG_CACHE_HOME/spine/weights` or `~/.cache/spine/weights`
-- `ICARUS_TRIGGER_FILE`, `ICARUS_UNBLINDING_FILE` - Private inputs with S3DF defaults; see the [ICARUS guide](../config/infer/icarus/README.md#data-calibration-and-private-inputs)
+- `ICARUS_TRIGGER_FILE`, `ICARUS_UNBLINDING_FILE` - Private inputs with S3DF defaults; see the [ICARUS guide](detectors/icarus.md#data-calibration-and-private-inputs)
 - `ICARUS_DATA_DIR` - ICARUS data release path; defaults to the standard ICARUS CVMFS location
 - `SBND_DATA_DIR` - SBND data release path; defaults to `/cvmfs/sbnd.opensciencegrid.org/products/sbnd/sbnd_data/`
 - `SPINE_CONTAINER_VERSION` - Tagged SPINE container version
