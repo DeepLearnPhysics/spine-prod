@@ -1,0 +1,12 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: fragment
+  version: "260906"
+  date: "2026-09-06"
+  description: ProtoDUNE-HD 260906 standalone Graph-SPICE model
+
+include: model/common/graph_spice/base_v1.yaml
+
+override:
+  model.modules.graph_spice: !include model/protodune-hd/graph_spice/network_260906.yaml
+  model.modules.graph_spice_loss: !include model/protodune-hd/graph_spice/loss_260210.yaml

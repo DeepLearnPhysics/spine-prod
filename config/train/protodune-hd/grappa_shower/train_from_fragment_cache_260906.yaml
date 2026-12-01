@@ -1,0 +1,10 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: bundle
+  version: "260906"
+  date: "2026-09-06"
+  description: ProtoDUNE-HD 260906 shower GrapPA training from fragment cache
+
+include:
+  - model/protodune-hd/grappa_shower/model_260210.yaml
+  - train/protodune-hd/grappa_shower/from_fragment_cache_v1.yaml

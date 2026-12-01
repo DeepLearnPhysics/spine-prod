@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added a ProtoDUNE-HD training candidate with ProtoDUNE-SP 260906 training
+  and resource defaults, HD geometry, and caller-supplied dataset lists.
+  HD truth conversion now uses the dedicated HD base and IO configs.
 - Native multi-node training on S3DF, NERSC, and Polaris, with fixed-topology
   checkpoint continuation and automatic S3DF cron hosting.
 - Python 3.10–3.13 submission support, with a standard-library Python 3.9+

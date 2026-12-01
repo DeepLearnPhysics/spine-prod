@@ -300,6 +300,7 @@ spine-prod/
 │   ├── generic/              # Generic detector workflow revisions
 │   │   └── uresnet_ppn_to_graph_spice_240805.yaml
 │   ├── nd-lar/               # ND-LAr cached full-chain training
+│   ├── protodune-hd/         # HD candidate with SP defaults; supply dataset lists
 │   ├── protodune-sp/         # ProtoDUNE-SP cached full-chain training
 │   └── icarus_production_example.yaml
 │

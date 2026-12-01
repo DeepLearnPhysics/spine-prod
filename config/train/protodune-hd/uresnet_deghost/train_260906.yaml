@@ -1,0 +1,10 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: bundle
+  version: "260906"
+  date: "2026-09-06"
+  description: ProtoDUNE-HD 260906 standalone deghosting training
+
+include:
+  - model/protodune-hd/uresnet_deghost/model_260210.yaml
+  - train/protodune-hd/uresnet_deghost/base_v1.yaml

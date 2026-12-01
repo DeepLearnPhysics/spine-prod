@@ -7,10 +7,28 @@ __meta__:
   date: "2026-09-11"
   description: "ProtoDUNE-HD LArCV-to-SPINE truth conversion configuration"
 
-# ProtoDUNE-HD currently uses the same LArCV truth products and output contract
-# as ProtoDUNE-SP. Pin that recipe, then replace only the geometry.
-include: convert/protodune-sp/truth_260210.yaml
+include:
+  - infer/protodune-hd/base/base_260210.yaml
+  - infer/protodune-hd/io/io_260210.yaml
 
+# Overrides
 override:
-  geo.detector: protodune-hd
-  geo.tag: protodunehdv6
+  # Only build truth objects
+  build.mode: truth
+  build.fragments: true
+
+  # Force CPU execution for truth-only parsing
+  base.world_size: 0
+
+  # Temporary workaround until SPINE produces sources labels without reco
+  # No reconstructed information or wire-TPC-only source products to write
+  io.writer.keys+: [truth_fragments]
+  io.writer.keys-:
+    [
+      points,
+      depositions,
+      reco_particles,
+      reco_interactions,
+      sources,
+      sources_label,
+    ]

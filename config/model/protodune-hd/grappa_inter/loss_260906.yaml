@@ -1,0 +1,8 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: fragment
+  version: "260906"
+  date: "2026-09-06"
+  description: ProtoDUNE-HD 260906 standalone interaction GrapPA loss
+
+include: model/common/grappa_inter/loss_v1.yaml

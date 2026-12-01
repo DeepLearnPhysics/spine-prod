@@ -1,0 +1,36 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+# IO common configuration for ProtoDUNE-HD
+
+__meta__:
+  kind: fragment
+
+# IO configuration
+io:
+  loader:
+    batch_size: 4
+    shuffle: false
+    num_workers: 8
+    collate_fn: all
+    dataset: !include dataset_common.yaml
+  writer:
+    provider: hdf5
+    file_name:
+    overwrite: true
+    keys:
+      - run_info
+      - meta
+      - points
+      - points_label
+      - points_g4
+      - depositions
+      - depositions_label
+      - depositions_q_label
+      - depositions_g4
+      - sources
+      - sources_label
+      - reco_particles
+      - truth_particles
+      - reco_interactions
+      - truth_interactions
+      - flashes
+      - crthits

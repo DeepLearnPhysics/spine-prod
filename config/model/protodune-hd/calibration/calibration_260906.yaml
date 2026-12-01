@@ -1,0 +1,22 @@
+# ProtoDUNE-HD candidate: inherited ProtoDUNE-SP recipe revision below.
+__meta__:
+  kind: fragment
+  version: "260906"
+  date: "2026-09-06"
+  description: ProtoDUNE-HD 260906 Monte Carlo detector calibration
+
+# Provisional SP Monte Carlo constants, retained to match the SP defaults.
+# Validate against the future HD production before starting a training campaign.
+stages:
+  - name: gain
+    # Invert the collection-plane pdune_sp_calorimetryalgmc.CalAreaConstants:
+    # 1 / 1.0156e-3 ADC/electron = 984.6396218983853 electrons/ADC.
+    # https://github.com/DUNE/dunesw/blob/61fa3cb5d95a4786a2cf674b9f5d6b0fc3f453cc/fcl/common/calorimetry_pdune.fcl
+    gain: 984.6396218983853
+  - name: recombination
+    model: mbox
+    efield: 0.4867
+    mip_dedx: 2.105168
+  - name: lifetime
+    lifetime: 35000
+    driftv: 0.1565
