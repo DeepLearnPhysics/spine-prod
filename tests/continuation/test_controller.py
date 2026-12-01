@@ -653,6 +653,17 @@ def test_periodic_controller_script_runs_with_minimal_environment(
     manifest = tmp_path / "run/.spine-prod/continuation_pipeline.json"
     manifest.parent.mkdir(parents=True)
     monkeypatch.setenv("SPINE_CONTAINER_TAG", "custom-tag")
+    for prefix in ("APPTAINERENV_", "SINGULARITYENV_"):
+        monkeypatch.setenv(prefix + "PYTHONPATH", "/campaign/code:/campaign/python")
+        monkeypatch.setenv(prefix + "OMP_NUM_THREADS", "1")
+    monkeypatch.setenv("UNRELATED_SECRET", "must-not-be-persisted")
+    with (scripts / "continue_training.py").open("a") as stream:
+        stream.write(
+            "for prefix in ('APPTAINERENV_', 'SINGULARITYENV_'):\n"
+            "    assert os.environ[prefix + 'PYTHONPATH'] == '/campaign/code:/campaign/python'\n"
+            "    assert os.environ[prefix + 'OMP_NUM_THREADS'] == '1'\n"
+            "assert 'UNRELATED_SECRET' not in os.environ\n"
+        )
     pipeline.write_tick_script(manifest, basedir)
     script = manifest.parent / "advance.sh"
     result = subprocess.run(

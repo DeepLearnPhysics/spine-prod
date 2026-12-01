@@ -682,12 +682,28 @@ def write_tick_script(manifest, basedir, site=None):
         'for key in ${!SLURM_@} ${!SBATCH_@} ${!SRUN_@}; do unset "$key"; done',
         "cd " + shlex.quote(str(basedir)),
     ]
+    # Preserve only explicit runtime settings needed by optional input adapters.
+    # A timer starts with a fresh shell, unlike the original sbatch submission.
+    container_keys = tuple(
+        prefix + name
+        for prefix in ("APPTAINERENV_", "SINGULARITYENV_")
+        for name in (
+            "PYTHONPATH",
+            "PYTHONNOUSERSITE",
+            "OMP_NUM_THREADS",
+            "NUMBA_NUM_THREADS",
+            "NUMBA_CACHE_DIR",
+            "MPLCONFIGDIR",
+            "SPINE_CONFIG_PATH",
+        )
+    )
     for key in (
         "PATH",
         "SPINE_CONTAINER_TAG",
         "SPINE_CONTAINER_PATH",
         "SPINE_CONTAINER_VERSION",
         "SPINE_LOCAL_PATH",
+        *container_keys,
     ):
         if os.environ.get(key):
             lines.append(f"export {key}={shlex.quote(os.environ[key])}")

@@ -773,3 +773,7 @@ combine detector-centered reflections with lattice augmentation. The PPN
 modifier moves the metadata frame with reflections to preserve raw-to-cached
 point correspondence through `orig_index`; validate augmentation on ICARUS
 before enabling it for a production run.
+
+For full-size native PIMM campaigns at S3DF, use the
+[PIMM production launcher](../docs/pimm-training.md). It generates task-disjoint
+prepared-file manifests and a concrete generic-chain pipeline in the run directory.
