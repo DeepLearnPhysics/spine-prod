@@ -7,8 +7,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import runtime
-from src.continuation import state as storage
+from spine_prod.continuation import runtime
+from spine_prod.continuation import state as storage
 
 from .helpers import config
 

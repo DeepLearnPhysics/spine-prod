@@ -7,9 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from scripts import check_spine_version
+from spine_prod.cli import check_spine_version
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/check_spine_version.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1] / "src/spine_prod/cli/check_spine_version.py"
+)
 
 
 @pytest.mark.parametrize(

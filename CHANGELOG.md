@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Package the production tools as `spine-prod` with the `sprod` command and
+  conventional `src/spine_prod` layout. Wheels include configurations, pipelines,
+  templates, and runtime defaults; editable installs use checkout resources.
+- Move continuation, cache archive/restore, preload, log download, and graceful
+  stop tools under `sprod`. Remove the former `scripts/` entry points; retain
+  only the root `submit.py` submission convenience entry point.
+- Default downloaded weights to a writable user cache (`SPINE_CACHE_DIR`
+  remains an override), independent of installed package permissions.
+- Generate job and timer commands through the package entry point, retaining
+  dependency-free Python 3.9 compute supervision. Existing campaigns should
+  finish on their original checkout before migrating.
+
 ### Fixed
 - ICARUS training MC contains only cryoE. Apply single-cryostat inputs to raw
   training, cache generation and held-out evaluation across all 13 pipeline

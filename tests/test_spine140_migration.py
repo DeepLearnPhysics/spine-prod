@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from scripts.check_spine_version import validate_version
+from spine_prod.cli.check_spine_version import validate_version
 from tests.config_migration import fingerprint
 
 spine_config = pytest.importorskip("spine.config")

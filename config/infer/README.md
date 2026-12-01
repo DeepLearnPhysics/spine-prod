@@ -59,17 +59,17 @@ Configurations are used with the SPINE inference framework:
 
 ```bash
 # Basic usage
-./submit.py -c infer/<detector>/<config_file>.yaml -s <input_file>
+sprod -c infer/<detector>/<config_file>.yaml -s <input_file>
 
 # With modifiers (data-only mode, lite output, etc.)
-./submit.py -c infer/<detector>/<config_file>.yaml -s <input_file> --apply-mods data lite
+sprod -c infer/<detector>/<config_file>.yaml -s <input_file> --apply-mods data lite
 
 # Overlay independent MC sources with any detector configuration
-./submit.py -c infer/<detector>/latest --apply-mods joint \
+sprod -c infer/<detector>/latest --apply-mods joint \
   --source-list primary=primary.txt secondary=secondary.txt
 
 # Pair source-list files by position, stopping at the shorter list
-./submit.py -c infer/<detector>/latest --apply-mods joint \
+sprod -c infer/<detector>/latest --apply-mods joint \
   --source-list primary=primary.txt secondary=secondary.txt \
   --joint-file-mode paired --files-per-task 1
 ```

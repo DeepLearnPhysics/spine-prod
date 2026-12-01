@@ -3,7 +3,7 @@
 import pytest
 import yaml
 
-from src.pipeline import PipelineDefinition, PipelineRunner
+from spine_prod.pipeline import PipelineDefinition, PipelineRunner
 
 
 def write_pipeline(tmp_path, document):

@@ -17,6 +17,9 @@ elif [[ :$SPINE_CONFIG_PATH: != *:$SPINE_PROD_CONFIG_PATH:* ]]; then
     export SPINE_CONFIG_PATH=$SPINE_PROD_CONFIG_PATH:$SPINE_CONFIG_PATH
 fi
 
+# Keep downloaded weights writable even when package resources are read-only.
+export SPINE_CACHE_DIR="${SPINE_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/spine/weights}"
+
 # Define the SPINE container release used by production jobs. Automatically
 # generated values refresh when the repository default changes, while values
 # modified by the user after configuration are preserved as explicit overrides.

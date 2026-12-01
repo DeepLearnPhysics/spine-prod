@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.submission.runtime import RuntimeResolver
+from spine_prod.submission.runtime import RuntimeResolver
 
 
 @pytest.mark.parametrize(
@@ -19,7 +19,7 @@ from src.submission.runtime import RuntimeResolver
 def test_container_resolution_ignores_host_path(monkeypatch, resolver):
     monkeypatch.delenv("SPINE_LOCAL_PATH", raising=False)
     with patch(
-        "src.submission.runtime.shutil.which",
+        "spine_prod.submission.runtime.shutil.which",
         return_value="/home/student/.local/bin/spine",
     ) as which:
         assert getattr(RuntimeResolver, resolver)() == (None, None)
@@ -29,7 +29,7 @@ def test_container_resolution_ignores_host_path(monkeypatch, resolver):
 def test_local_resolution_preserves_host_discovery(monkeypatch):
     monkeypatch.delenv("SPINE_LOCAL_PATH", raising=False)
     with patch(
-        "src.submission.runtime.shutil.which",
+        "spine_prod.submission.runtime.shutil.which",
         return_value="/home/student/.local/bin/spine",
     ):
         assert RuntimeResolver.resolve_spine_command(allow_host_path=True) == (
@@ -61,7 +61,7 @@ def test_batch_script_uses_container_command(mock_submitter, monkeypatch, tmp_pa
     source.touch()
     with (
         patch(
-            "src.submission.runtime.shutil.which",
+            "spine_prod.submission.runtime.shutil.which",
             return_value="/home/student/.local/bin/spine",
         ),
         patch.object(
@@ -80,5 +80,5 @@ def test_batch_script_uses_container_command(mock_submitter, monkeypatch, tmp_pa
     assert len(scripts) == 1
     script = scripts[0].read_text()
     assert "/home/student/.local/bin/spine" not in script
-    assert 'check_spine_version.py\\" spine ||' in script
+    assert '__main__.py\\" _check-version spine ||' in script
     assert " exec spine " in script

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.pipeline import PipelineDefinition
+from spine_prod.pipeline import PipelineDefinition
 
 spine_config = pytest.importorskip("spine.config")
 ROOT = Path(__file__).resolve().parents[1]

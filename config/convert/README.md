@@ -12,7 +12,7 @@ These outputs can be inspected directly with tools such as spinal-tap.
 Use an explicitly dated bundle for reproducible production:
 
 ```bash
-./submit.py --config convert/protodune-sp/truth_260210.yaml \
+sprod --config convert/protodune-sp/truth_260210.yaml \
   --source input.root
 ```
 
@@ -20,8 +20,8 @@ The detector directory and its `/latest` alias both select the newest complete
 conversion bundle for convenience:
 
 ```bash
-./submit.py --config convert/protodune-sp --source input.root
-./submit.py --config convert/protodune-sp/latest --source input.root
+sprod --config convert/protodune-sp --source input.root
+sprod --config convert/protodune-sp/latest --source input.root
 ```
 
 Conversion-specific named modifiers may be placed under
@@ -45,6 +45,6 @@ semantic shape precedence, and interpret neutrino interaction codes according
 to the selected generator. For example:
 
 ```bash
-./submit.py --config convert/generic/truth_dlpgen_opt_gibuu_260914.yaml \
+sprod --config convert/generic/truth_dlpgen_opt_gibuu_260914.yaml \
   --source input.root
 ```

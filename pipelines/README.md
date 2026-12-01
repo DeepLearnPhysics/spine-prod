@@ -99,7 +99,7 @@ processes inside one training or inference task.
 ## Usage
 
 ```bash
-./submit.py \
+sprod \
   --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/workflow
 ```
@@ -110,7 +110,7 @@ overrides. For example, this runs every stage with the same checkout and
 scheduler account while overriding any profiles in the YAML:
 
 ```bash
-./submit.py --pipeline pipelines/my_pipeline.yaml \
+sprod --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/workflow \
   --spine-path /path/to/spine --profile s3df_hopper --account my_account
 ```
@@ -137,7 +137,7 @@ standalone training module maps back to the full-chain checkpoint namespace:
 Then one option initializes every training stage with such a declaration:
 
 ```bash
-./submit.py --pipeline pipelines/nd-lar/full_chain_260924.yaml \
+sprod --pipeline pipelines/nd-lar/full_chain_260924.yaml \
   --workspace /path/to/workflow \
   --warm-start /path/to/existing/full_chain.ckpt
 ```
@@ -156,7 +156,7 @@ An existing checkpoint can initialize one destination module without editing
 the stable pipeline document. Qualify each override by both stage and module:
 
 ```bash
-./submit.py --pipeline pipelines/my_pipeline.yaml \
+sprod --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/workflow \
   --stage-module-weight train_uresnet_ppn \
     uresnet_ppn=/path/to/uresnet_ppn.ckpt \
@@ -171,7 +171,7 @@ To continue an interrupted workflow in the same workspace, cancel or confirm
 termination of its old jobs and restart at the first failed stage:
 
 ```bash
-./submit.py --pipeline pipelines/my_pipeline.yaml \
+sprod --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/workflow \
   --from-stage cache_train_fragment_graphs
 ```
@@ -302,7 +302,7 @@ stage rebuilt. Preserve the trained UResNet-PPN and Graph-SPICE weights by
 submitting the bounded cache pair first:
 
 ```bash
-./submit.py --pipeline pipelines/generic/full_chain_240805.yaml \
+sprod --pipeline pipelines/generic/full_chain_240805.yaml \
   --workspace /path/to/workflow \
   --from-stage cache_train_segmentation \
   --to-stage cache_validation_segmentation \
@@ -313,7 +313,7 @@ After both jobs complete, continue from the failed transition without
 resubmitting Graph-SPICE training:
 
 ```bash
-./submit.py --pipeline pipelines/generic/full_chain_240805.yaml \
+sprod --pipeline pipelines/generic/full_chain_240805.yaml \
   --workspace /path/to/workflow \
   --from-stage cache_train_fragment_graphs \
   --spine-path /path/to/fixed/spine
@@ -345,7 +345,7 @@ Graph-SPICE batches correspond to 128 and 64 events per rank, respectively.
 Cache materialization uses 64 events per batch.
 
 ```bash
-./submit.py --pipeline pipelines/2x2/full_chain_240819.yaml \
+sprod --pipeline pipelines/2x2/full_chain_240819.yaml \
   --workspace /path/to/2x2-v2-training \
   --spine-path /path/to/spine
 ```
@@ -397,7 +397,7 @@ are retained. Detector-specific deghosting, calibration, ND-LAr edge filters,
 and ND-LAr graph-distance limits are not included.
 
 ```bash
-./submit.py --pipeline pipelines/2x2/full_chain_261007.yaml \
+sprod --pipeline pipelines/2x2/full_chain_261007.yaml \
   --workspace /path/to/2x2-current-training --spine-path /path/to/spine
 ```
 
@@ -453,7 +453,7 @@ stage, and three hours for full-chain evaluation. The other stage limits are
 unchanged.
 
 ```bash
-./submit.py --pipeline pipelines/protodune-vd/full_chain_261014.yaml \
+sprod --pipeline pipelines/protodune-vd/full_chain_261014.yaml \
   --workspace /path/to/protodune-vd-training --spine-path /path/to/spine
 ```
 
@@ -524,7 +524,7 @@ pipeline supports the standard optional warm start, with no fixed pretrained
 checkpoint or expandable-segment requirement.
 
 ```bash
-./submit.py --pipeline pipelines/dune-hd-10kt-1x2x6/full_chain_261022.yaml \
+sprod --pipeline pipelines/dune-hd-10kt-1x2x6/full_chain_261022.yaml \
   --workspace /path/to/dune-hd-training --spine-path /path/to/spine
 ```
 
@@ -576,7 +576,7 @@ architectures and objectives while using the current staged training protocol;
 they do not reproduce the original optimizer history.
 
 ```bash
-./submit.py --pipeline pipelines/sbnd/full_chain_261029.yaml \
+sprod --pipeline pipelines/sbnd/full_chain_261029.yaml \
   --workspace /path/to/sbnd-training --spine-path /path/to/spine
 ```
 
@@ -657,7 +657,7 @@ production latest selection remains on `261019`.
 Use the standard submit entry point with S3DF-local source lists:
 
 ```bash
-python3 spine-prod/submit.py \
+python3 spine-prod/sprod \
   --pipeline spine-prod/pipelines/sbnd/full_chain_261029.yaml \
   --workspace runs/smoke \
   --source-list /sdf/data/neutrino/sbnd/simulation/mpvmpr_v02_train/train_file_list.txt \
@@ -694,7 +694,7 @@ uses the MPV/MPR v05 training calibration described below. Released inference
 configurations retain their overlay/data calibration.
 
 ```bash
-./submit.py \
+sprod \
   --pipeline pipelines/icarus/full_chain_co_261106.yaml \
   --workspace /path/to/icarus/run \
   --source-list /path/to/train_file_list.txt \

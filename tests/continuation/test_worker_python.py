@@ -5,12 +5,12 @@ import sys
 
 import pytest
 
-from src import require_python
+from spine_prod import require_python
 
 
 def test_worker_imports_without_site_packages():
     result = subprocess.run(
-        [sys.executable, "-S", "scripts/continuation_runtime.py", "--help"],
+        [sys.executable, "-S", "src/spine_prod/__main__.py", "_runtime", "--help"],
         capture_output=True,
         text=True,
     )

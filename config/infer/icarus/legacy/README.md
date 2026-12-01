@@ -12,12 +12,12 @@ Instead of using these legacy configs, compose them dynamically:
 
 **Old way (legacy):**
 ```bash
-./submit.py --config infer/icarus/legacy/icarus_full_chain_data_co_lite_250625.yaml --source data/*.root
+sprod --config infer/icarus/legacy/icarus_full_chain_data_co_lite_250625.yaml --source data/*.root
 ```
 
 **New way (recommended):**
 ```bash
-./submit.py --config infer/icarus/full_chain_co_250625.yaml --apply-mods data lite --source data/*.root
+sprod --config infer/icarus/full_chain_co_250625.yaml --apply-mods data lite --source data/*.root
 ```
 
 ### Migration Examples

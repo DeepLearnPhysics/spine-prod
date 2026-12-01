@@ -162,7 +162,7 @@ SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD source {{ (flashmatch_path ~ '/con
 # Ignore Python packages installed in the mounted user home.
 SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD export PYTHONNOUSERSITE=1; "
 # Validate the configuration API inside the selected runtime.
-SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD python3 \"{{ basedir }}/scripts/check_spine_version.py\" {% if continuation_attempt %}--require-continuation {% endif %}{{ spine_cmd|default('spine', true) }} || exit \$?; "
+SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD python3 \"{{ sprod_entry }}\" _check-version {% if continuation_attempt %}--require-continuation {% endif %}{{ spine_cmd|default('spine', true) }} || exit \$?; "
 {% if cache_repository %}
 # Fence this logical cache stage before any task publishes a shard. Every
 # array task repeats the same idempotent registration with one shared ID.
@@ -171,7 +171,7 @@ SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD export SPINE_CACHE_PUBLICATION_ID=
 {% if custom_command %}
 SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD exec {{ custom_command }}"
 {% else %}
-SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD exec {% if nodes|default(1)|int > 1 %}python3 \"{{ basedir }}/scripts/distributed_launch.py\" --nodes {{ nodes }} --gpus-per-node {{ gpus }} --scheduler slurm -- {% endif %}{{ spine_cmd|default('spine', true) }}{% if file_list_pattern and not named_source_args %} -S $TASK_FILE_LIST{% endif %} {{ output_args }} -c {{ config }} --log-dir {{ spine_log_dir|default(log_dir) }}{% if spine_cli_overrides %} {{ spine_cli_overrides }}{% endif %}"
+SINGULARITY_INNER_CMD="$SINGULARITY_INNER_CMD exec {% if nodes|default(1)|int > 1 %}python3 \"{{ sprod_entry }}\" _distributed --nodes {{ nodes }} --gpus-per-node {{ gpus }} --scheduler slurm -- {% endif %}{{ spine_cmd|default('spine', true) }}{% if file_list_pattern and not named_source_args %} -S $TASK_FILE_LIST{% endif %} {{ output_args }} -c {{ config }} --log-dir {{ spine_log_dir|default(log_dir) }}{% if spine_cli_overrides %} {{ spine_cli_overrides }}{% endif %}"
 {% endif %}
 SINGULARITY_CMD="singularity exec --bind $BIND_PATHS --nv $SPINE_CONTAINER_PATH bash -c '$SINGULARITY_INNER_CMD'"
 {% if nodes|default(1)|int > 1 %}
@@ -182,7 +182,7 @@ RUN_CMD="$SINGULARITY_CMD"
 
 {% if continuation_attempt %}
 # Keep the batch shell responsive and forward only to the supervisor.
-python3 {{ (basedir ~ '/scripts/continuation_runtime.py')|tojson }} \
+python3 {{ sprod_entry|tojson }} _runtime \
     {% if continuation_dir %}--continuation-dir {{ continuation_dir|tojson }} {% endif %}{{ continuation_run_dir|tojson }} {{ continuation_attempt.token|tojson }} \
     -- bash -c "$RUN_CMD" &
 CONTINUATION_PID=$!

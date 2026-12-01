@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from src.config import ConfigManager
-from src.pipeline import PipelineDefinition
+from spine_prod.config import ConfigManager
+from spine_prod.pipeline import PipelineDefinition
 from tests.config_migration import fingerprint
 
 spine_config = pytest.importorskip("spine.config")

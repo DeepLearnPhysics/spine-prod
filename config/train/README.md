@@ -74,7 +74,7 @@ Training configurations are submitted as persistent named runs:
 
 ```bash
 # Basic training
-./submit.py -c train/generic/uresnet/train_240718.yaml \
+sprod -c train/generic/uresnet/train_240718.yaml \
   --stage train --run-dir /path/to/experiments/uresnet/default \
   --source-list /path/to/train_file_list.txt \
   --val-source-list /path/to/validation_file_list.txt
@@ -83,14 +83,14 @@ Training configurations are submitted as persistent named runs:
 # --world-size is accepted only when it matches the allocated GPU count.
 
 # Multi-GPU training
-./submit.py -c train/generic/uresnet/train_240718.yaml \
+sprod -c train/generic/uresnet/train_240718.yaml \
   --stage train --run-dir /path/to/experiments/uresnet/default \
   --gpus 4 \
   --source-list /path/to/train_file_list.txt \
   --val-source-list /path/to/validation_file_list.txt
 
 # Strictly resume complete training state from the latest checkpoint
-./submit.py -c train/generic/uresnet/train_240718.yaml \
+sprod -c train/generic/uresnet/train_240718.yaml \
   --stage train --run-dir /path/to/experiments/uresnet/default --resume
 ```
 
@@ -103,7 +103,7 @@ For an alternate dataset or a legacy training without integrated validation,
 run standalone incremental validation against the same run directory:
 
 ```bash
-./submit.py -c /path/to/validation.yaml \
+sprod -c /path/to/validation.yaml \
   --stage validation --run-dir /path/to/experiments/uresnet/default
 ```
 

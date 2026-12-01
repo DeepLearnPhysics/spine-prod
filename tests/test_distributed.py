@@ -3,14 +3,15 @@
 import os
 import runpy
 import subprocess
+import sys
 from unittest.mock import Mock
 
 import pytest
 import yaml
 
-from src.distributed import launch_command, main
-from src.sites import map_stage, validate_allocation
-from src.submission.arguments import SpineCLI
+from spine_prod.distributed import launch_command, main
+from spine_prod.sites import map_stage, validate_allocation
+from spine_prod.submission.arguments import SpineCLI
 
 
 @pytest.mark.parametrize(
@@ -83,10 +84,11 @@ def test_main_executes_container_python(monkeypatch, separator):
 
 def test_script_entrypoint(monkeypatch, workspace_root):
     call = Mock()
-    monkeypatch.setattr("src.distributed.main", call)
-    runpy.run_path(
-        str(workspace_root / "scripts/distributed_launch.py"), run_name="__main__"
-    )
+    monkeypatch.setattr("spine_prod.distributed.main", call)
+    from spine_prod.cli import main as cli_main
+
+    monkeypatch.setattr(sys, "argv", ["sprod", "_distributed"])
+    cli_main()
     call.assert_called_once_with()
 
 
@@ -159,7 +161,7 @@ def test_render_multinode(mock_submitter, tmp_path, site, template):
     path = tmp_path / "job.sh"
     path.write_text(script)
     subprocess.run(["bash", "-n", str(path)], check=True)
-    assert "distributed_launch.py" in script
+    assert "_distributed" in script
     assert "--nodes 2 --gpus-per-node 4" in script
     assert "--world-size 8" in script
     if site == "anl":
@@ -206,11 +208,11 @@ elif name in ('srun','mpiexec'):
 elif name in ('singularity','shifter','apptainer'):
     args=args[args.index('bash'):]
     sys.exit(subprocess.call(args))
-elif args[0].endswith('distributed_launch.py'):
+elif len(args) > 1 and args[1] == '_distributed':
     with open(os.environ['CAPTURE'], 'a') as stream:
         stream.write(json.dumps({'args':args,'rank':os.environ['SLURM_PROCID'],'master':os.environ['MASTER_ADDR']})+'\\n')
     sys.exit(7 if os.environ['FAIL'] == '1' else 0)
-elif args[0].endswith('check_spine_version.py'):
+elif len(args) > 1 and args[1] == '_check-version':
     sys.exit(0)
 else:
     raise RuntimeError(args)
@@ -311,7 +313,7 @@ def test_multinode_cpu_commands_rejected(mock_submitter, tmp_path, kind):
 def test_pipeline_nodes_override_is_training_only(
     mock_submitter, tmp_path, monkeypatch
 ):
-    from src.continuation import controller
+    from spine_prod.continuation import controller
 
     start = Mock(return_value={})
     monkeypatch.setattr(controller, "start", start)
@@ -335,8 +337,8 @@ def test_pipeline_nodes_override_is_training_only(
 
 def test_non_main_entrypoint(monkeypatch, workspace_root):
     call = Mock()
-    monkeypatch.setattr("src.distributed.main", call)
-    runpy.run_path(str(workspace_root / "scripts/distributed_launch.py"))
+    monkeypatch.setattr("spine_prod.distributed.main", call)
+    runpy.run_path(str(workspace_root / "src/spine_prod/__main__.py"))
     call.assert_not_called()
 
 
@@ -395,4 +397,4 @@ def test_training_submission_renders_global_world(mock_submitter, tmp_path, prof
     assert metadata["world_size"] == 8
     script = next(run_dir.glob("attempts/*/submit.*")).read_text()
     assert "--world-size 8" in script
-    assert "distributed_launch.py" in script
+    assert "_distributed" in script

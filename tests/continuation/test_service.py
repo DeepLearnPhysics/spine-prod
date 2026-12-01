@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.continuation import controller as pipeline
-from src.continuation import service
-from src.continuation import state as storage
+from spine_prod.continuation import controller as pipeline
+from spine_prod.continuation import service
+from spine_prod.continuation import state as storage
 
 
 @pytest.fixture
@@ -177,7 +177,7 @@ def test_start_never_submits_training_if_registration_fails(
 ):
     from unittest.mock import Mock
 
-    from src.submitter import Submitter
+    from spine_prod.submitter import Submitter
 
     context = Submitter()
     context.submit_job = Mock()
@@ -498,7 +498,7 @@ def test_service_paths_reject_invalid_names(monkeypatch, account, scratch):
 def test_schedule_rejects_shell_expansion_and_ambiguous_markers(tmp_path):
     """Only complete unique managed blocks may be replaced or removed."""
     with pytest.raises(ValueError):
-        service.schedule_block("project", tmp_path / "registry", tmp_path / "$bad")
+        service.schedule_block("project", tmp_path / "$bad" / "registry", tmp_path)
     block = service.schedule_block("project", tmp_path / "registry", tmp_path)
     with pytest.raises(RuntimeError):
         service.merge_schedule(block + block, block)

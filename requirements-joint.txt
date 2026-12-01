@@ -1,3 +1,2 @@
-# Optional dependencies for --joint-file-mode balanced on the submission host.
--r requirements.txt
-uproot>=5.0.0
+# Dependencies are maintained in pyproject.toml. Run from the repository root.
+-e .[joint]

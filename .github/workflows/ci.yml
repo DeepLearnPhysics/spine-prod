@@ -45,7 +45,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -e ".[dev]"
 
       - name: Install the production SPINE configuration API
         run: |
@@ -54,13 +54,13 @@ jobs:
           python -c "import spine; assert spine.__version__ == '$SPINE_VERSION'"
 
       - name: Run tests
-        run: pytest -v --cov=. --cov-branch --cov-report=xml
+        run: pytest -v --cov=src/spine_prod --cov-branch --cov-report=xml
 
       - name: Require full production Python coverage
         if: matrix.python-version == '3.11'
         run: >-
           python -m coverage report
-          --include='src/*,scripts/*.py,submit.py'
+          --include='src/spine_prod/*'
           --fail-under=100
 
       - name: Upload coverage to Codecov
@@ -82,7 +82,26 @@ jobs:
       - run: python -m pip install 'pytest<9'
       - name: Exercise worker without submission dependencies
         env:
-          PYTHONPATH: .
+          PYTHONPATH: src
         run: |
-          python scripts/continuation_runtime.py --help
+          python src/spine_prod/__main__.py _runtime --help
           python -m pytest -o addopts='' --confcutdir=tests/continuation tests/continuation/test_runtime.py tests/continuation/test_worker_python.py
+
+  installed-package:
+    name: Installed wheel outside checkout
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Build and install wheel
+        run: |
+          python -m pip wheel . --no-deps -w /tmp/sprod-dist
+          python -m venv /tmp/sprod-installed
+          /tmp/sprod-installed/bin/pip install /tmp/sprod-dist/*.whl
+      - name: Exercise installed commands and bundled resources
+        run: |
+          cp tests/check_installed_package.py /tmp/check_installed_package.py
+          cd /tmp
+          /tmp/sprod-installed/bin/python check_installed_package.py

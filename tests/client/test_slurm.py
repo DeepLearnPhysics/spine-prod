@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.client.slurm import SlurmClient
+from spine_prod.client.slurm import SlurmClient
 
 
 @pytest.fixture
@@ -16,14 +16,14 @@ def client(tmp_path):
 def test_submit_parses_sbatch_job_id(client, tmp_path):
     result = CompletedProcess([], 0, "Submitted batch job 12345\n", "")
 
-    with patch("src.client.slurm.subprocess.run", return_value=result):
+    with patch("spine_prod.client.slurm.subprocess.run", return_value=result):
         assert client.submit(tmp_path / "job.sbatch") == "12345"
 
 
 def test_submit_returns_none_when_sbatch_fails(client, tmp_path, capsys):
     result = CompletedProcess([], 1, "", "scheduler unavailable")
 
-    with patch("src.client.slurm.subprocess.run", return_value=result):
+    with patch("spine_prod.client.slurm.subprocess.run", return_value=result):
         assert client.submit(tmp_path / "job.sbatch") is None
 
     assert "sbatch failed: scheduler unavailable" in capsys.readouterr().out
@@ -33,7 +33,7 @@ def test_dry_run_prints_script_without_invoking_sbatch(client, tmp_path, capsys)
     script = tmp_path / "job.sbatch"
     script.write_text("#!/bin/bash\necho test\n")
 
-    with patch("src.client.slurm.subprocess.run") as run:
+    with patch("spine_prod.client.slurm.subprocess.run") as run:
         assert client.submit(script, dry_run=True) is None
 
     run.assert_not_called()
@@ -44,7 +44,7 @@ def test_graceful_stop_signals_only_the_batch_shell(client):
     """Slurm control should rely on the template's signal-forwarding trap."""
     result = CompletedProcess([], 0, "", "")
 
-    with patch("src.client.slurm.subprocess.run", return_value=result) as run:
+    with patch("spine_prod.client.slurm.subprocess.run", return_value=result) as run:
         client.graceful_stop("12345")
 
     assert run.call_args.args[0] == [
@@ -57,13 +57,13 @@ def test_graceful_stop_signals_only_the_batch_shell(client):
 
 def test_graceful_stop_dry_run_and_failure(client, capsys):
     """Slurm signaling should preview cleanly and report scheduler failures."""
-    with patch("src.client.slurm.subprocess.run") as run:
+    with patch("spine_prod.client.slurm.subprocess.run") as run:
         client.graceful_stop("12345", dry_run=True)
     run.assert_not_called()
     assert "scancel --signal=USR1 --batch 12345" in capsys.readouterr().out
 
     result = CompletedProcess([], 1, "", "invalid job")
-    with patch("src.client.slurm.subprocess.run", return_value=result):
+    with patch("spine_prod.client.slurm.subprocess.run", return_value=result):
         with pytest.raises(RuntimeError, match="invalid job"):
             client.graceful_stop("12345")
 

@@ -53,7 +53,7 @@ deghosting. Its default factor is **1.03** (+3%). Set a different factor through
 named-stage override, for example **1.1**:
 
 ```shell
-./submit.py --config infer/sbnd/full_chain_co_260521.yaml --source data.root \
+sprod --config infer/sbnd/full_chain_co_260521.yaml --source data.root \
   --apply-mods predeghost_scale:261005 \
   --set 'model.modules.chain.stages~={update: {name: predeghost_scale, changes: {config: {calibration: {stages: [{name: gain, gain: 1.1}]}}}}}'
 ```

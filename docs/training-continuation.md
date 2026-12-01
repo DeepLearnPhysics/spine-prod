@@ -105,7 +105,7 @@ For an existing pipeline containing continuation stages:
 ```bash
 module load python
 source configure.sh
-python3 submit.py --pipeline /path/to/pipeline.yaml \
+sprod --pipeline /path/to/pipeline.yaml \
   --workspace /global/cfs/cdirs/YOUR_PROJECT/training-run \
   --continuation-dir "$SCRATCH/training-run-state" \
   --cache-dir "$SCRATCH/training-run-cache" \
@@ -145,7 +145,7 @@ After Scratch data is lost, explicitly restore a selected snapshot into a **new*
 working directory:
 
 ```bash
-python3 scripts/cache_archive.py restore \
+sprod cache restore \
   /durable/path/cache-archive/train.spine-cache/snapshots/SNAPSHOT_HASH.json \
   "$SCRATCH/restored-cache/train.spine-cache"
 ```
@@ -190,7 +190,7 @@ Inspect registration and progress with:
 
 ```bash
 scrontab -l
-python3 scripts/continue_training.py status \
+sprod continue status \
   "$SCRATCH/training-run-state/.spine-prod/continuation_pipeline.json"
 ```
 
@@ -236,7 +236,7 @@ Changing a pipeline YAML or site default does not rewrite a controller's saved
 submission options. For an active campaign, use:
 
 ```bash
-python3 scripts/update_continuation.py STATE/.spine-prod/continuation_pipeline.json \
+sprod update STATE/.spine-prod/continuation_pipeline.json \
   --workspace /durable/original/workspace \
   --min-time 01:00:00 --cache-dir "$SCRATCH/campaign-cache"
 ```
@@ -292,17 +292,17 @@ consumers, even when a valid checkpoint exists. The best checkpoint and latest
 restart checkpoint remain available in the run directory.
 
 ```bash
-python3 scripts/continue_training.py status MANIFEST
-python3 scripts/continue_training.py advance MANIFEST
-python3 scripts/continue_training.py metrics MANIFEST > allocations.csv
-python3 scripts/continue_training.py extend MANIFEST --stage train --value 168:00:00
-python3 scripts/continue_training.py retry MANIFEST --stage train
-python3 scripts/continue_training.py retry-cache MANIFEST --stage cache_train_deghosting --value 00:30:00
-python3 scripts/continue_training.py accept MANIFEST --stage train
-python3 scripts/continue_training.py accept-best MANIFEST --stage train
-python3 scripts/continue_training.py adopt MANIFEST --stage train --value JOB_ID
-python3 scripts/continue_training.py cancel MANIFEST
-python3 scripts/continue_training.py preflight STATE_DIRECTORY --site nersc
+sprod continue status MANIFEST
+sprod continue advance MANIFEST
+sprod continue metrics MANIFEST > allocations.csv
+sprod continue extend MANIFEST --stage train --value 168:00:00
+sprod continue retry MANIFEST --stage train
+sprod continue retry-cache MANIFEST --stage cache_train_deghosting --value 00:30:00
+sprod continue accept MANIFEST --stage train
+sprod continue accept-best MANIFEST --stage train
+sprod continue adopt MANIFEST --stage train --value JOB_ID
+sprod continue cancel MANIFEST
+sprod continue preflight STATE_DIRECTORY --site nersc
 ```
 
 - `extend` sets a larger **total** budget without changing scientific configuration.
@@ -353,7 +353,7 @@ Existing manifests without dependency metadata retain sequential behavior. To
 upgrade an active campaign, use its original, complete pipeline definition:
 
 ```bash
-python3 scripts/update_continuation.py "$MANIFEST" \
+sprod update "$MANIFEST" \
   --workspace "$WORKSPACE" --parallel-pipeline "$PIPELINE"
 # Review the dependency graph, then repeat with --apply.
 ```
@@ -383,7 +383,7 @@ NERSC defaults to at most 100 cache tasks and one hour per task. Existing
 campaigns retain their saved requests. To update only waiting cache stages:
 
 ```bash
-python3 scripts/update_continuation.py "$MANIFEST" --workspace "$WORKSPACE" \
+sprod update "$MANIFEST" --workspace "$WORKSPACE" \
   --cache-time 01:00:00 --cache-ntasks 100 --apply
 ```
 
@@ -392,3 +392,17 @@ submitted, submitting and failed cache records are untouched. Already queued
 jobs retain their scheduler requests; use `retry-cache` separately for failed
 cache stages. With more than 100 files, tasks may process multiple files, so
 choose a longer walltime when needed. Omit `--apply` to preview changes.
+
+## Migrating to the packaged CLI
+
+Install with `python3 -m pip install -e .` in a checkout or `python3 -m pip install .`
+for a standalone installation. The commands above replace the former `scripts/`
+entry points; no compatibility files are retained there.
+
+Already-generated jobs and managed timers still reference their original checkout
+and script paths. Keep that checkout intact until its campaigns finish; install
+this restructuring in a separate checkout/environment for new campaigns. The
+manifest format is unchanged, but pulling this branch into a checkout serving
+active campaigns does not rewrite their generated jobs or registered cron entries.
+The installed package and configuration directory must remain on shared storage
+accessible to the scheduler workers and the site's controller host.

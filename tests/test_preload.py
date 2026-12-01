@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from src import preload
+from spine_prod import preload
 
 REPO_ROOT = Path(__file__).parents[1]
-SCRIPT_PATH = REPO_ROOT / "scripts" / "preload_downloads.py"
+SCRIPT_PATH = REPO_ROOT / "src/spine_prod/cli" / "preload_downloads.py"
 
 
 def test_resolve_config_path_accepts_existing_path(tmp_path):
@@ -43,14 +43,18 @@ def test_resolve_config_path_raises_for_missing_config(tmp_path):
 
 
 def test_import_does_not_import_spine():
-    """Test importing src.preload does not load SPINE."""
+    """Test importing spine_prod.preload does not load SPINE."""
     env = os.environ.copy()
     env["PYTHONPATH"] = str(REPO_ROOT)
     result = subprocess.run(
         [
             sys.executable,
             "-c",
-            ("import sys; " "import src.preload; " "print('spine' in sys.modules)"),
+            (
+                "import sys; "
+                "import spine_prod.preload; "
+                "print('spine' in sys.modules)"
+            ),
         ],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -201,7 +205,7 @@ def test_preload_downloads_reports_missing_spine_tools(tmp_path, monkeypatch):
 
 
 def test_script_wrapper_delegates_to_preload(tmp_path):
-    """Test the optional script wrapper delegates to src.preload."""
+    """Test the optional script wrapper delegates to spine_prod.preload."""
     spec = importlib.util.spec_from_file_location("preload_downloads", SCRIPT_PATH)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -211,7 +215,7 @@ def test_script_wrapper_delegates_to_preload(tmp_path):
     def fake_preload(configs, project_root, cache_dir=None):
         calls.append((configs, project_root, cache_dir))
 
-    module.load_preload_downloads = lambda: fake_preload
+    module.preload_downloads = fake_preload
 
     old_argv = sys.argv
     try:
@@ -240,10 +244,10 @@ def test_script_wrapper_loads_preload_function():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
-    loaded = module.load_preload_downloads()
+    loaded = module.preload_downloads
 
     assert loaded.__name__ == "preload_downloads"
-    assert loaded.__module__ == "spine_prod_preload"
+    assert loaded.__module__ == "spine_prod.preload"
 
 
 def test_script_wrapper_reports_preload_errors(tmp_path, capsys):
@@ -251,9 +255,9 @@ def test_script_wrapper_reports_preload_errors(tmp_path, capsys):
     spec = importlib.util.spec_from_file_location("preload_downloads", SCRIPT_PATH)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.load_preload_downloads = lambda: lambda *args, **kwargs: (
-        _ for _ in ()
-    ).throw(RuntimeError("download failed"))
+    module.preload_downloads = lambda *args, **kwargs: (_ for _ in ()).throw(
+        RuntimeError("download failed")
+    )
 
     old_argv = sys.argv
     try:
@@ -263,3 +267,23 @@ def test_script_wrapper_reports_preload_errors(tmp_path, capsys):
         sys.argv = old_argv
 
     assert "ERROR: download failed" in capsys.readouterr().err
+
+
+def test_preload_uses_writable_cache_and_config_search_path(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    from spine_prod.preload import preload_downloads
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "user-cache"))
+    monkeypatch.delenv("SPINE_CACHE_DIR", raising=False)
+    monkeypatch.setenv("SPINE_CONFIG_PATH", "/custom")
+    fake = Mock()
+    monkeypatch.setitem(sys.modules, "spine.config.download", fake)
+    monkeypatch.setitem(sys.modules, "spine.config.load", fake)
+    config = tmp_path / "config.yaml"
+    config.touch()
+    preload_downloads(str(config), tmp_path)
+    assert os.environ["SPINE_CACHE_DIR"] == str(tmp_path / "user-cache/spine/weights")
+    assert os.environ["SPINE_CONFIG_PATH"] == str(tmp_path / "config") + ":/custom"
+    preload_downloads(str(config), tmp_path)
+    assert os.environ["SPINE_CONFIG_PATH"].count(str(tmp_path / "config")) == 1

@@ -1,25 +1,2 @@
-# Development dependencies for spine-prod
-# Install with: pip install -r requirements-dev.txt
-# Aligned with SPINE repository standards
-
-# Base requirements and real ROOT survey fixtures for CI
--r requirements-joint.txt
-
-# Production jobs run inside a tagged SPINE container. Some preload tests are
-# skipped unless SPINE >=1.4.0 is available locally. Install the version in
-# DEFAULT_SPINE_VERSION for configuration regressions and manager smoke tests.
-
-# Testing
-pytest>=6.0.0
-pytest-cov>=2.10.0
-
-# Code formatting and linting
-black>=23.0.0
-isort>=5.12.0
-flake8>=6.0.0
-
-# Pre-commit hooks
-pre-commit>=3.0.0
-
-# YAML linting (spine-prod specific)
-yamllint>=1.35
+# Dependencies are maintained in pyproject.toml. Run from the repository root.
+-e .[dev]

@@ -18,28 +18,28 @@ pipelines from SPINE 1.4.0. Legacy archived configurations are not migrated.
 ### Basic Submission
 ```bash
 # Single file
-./submit.py --config infer/icarus/latest --source data.root
+sprod --config infer/icarus/latest --source data.root
 
 # Multiple files (glob)
-./submit.py --config infer/icarus/latest --source data/*.root
+sprod --config infer/icarus/latest --source data/*.root
 
 # From file list (recommended)
-./submit.py --config infer/icarus/latest --source-list files.txt
+sprod --config infer/icarus/latest --source-list files.txt
 ```
 
 ### Modifiers
 ```bash
 # Apply data modifier
-./submit.py --config infer/icarus/latest --source data.root --apply-mods data
+sprod --config infer/icarus/latest --source data.root --apply-mods data
 
 # Multiple modifiers
-./submit.py --config infer/icarus/latest --source data.root --apply-mods data lite
+sprod --config infer/icarus/latest --source data.root --apply-mods data lite
 
 # Pin specific modifier version
-./submit.py --config infer/icarus/latest --source data.root --apply-mods data:240719 lite
+sprod --config infer/icarus/latest --source data.root --apply-mods data:240719 lite
 
 # List available modifiers for a config
-./submit.py --list-mods infer/icarus/icarus_full_chain_co_250625.yaml
+sprod --list-mods infer/icarus/icarus_full_chain_co_250625.yaml
 ```
 
 Full-chain modifiers address entries by their unique stage names. Keep the base
@@ -55,74 +55,74 @@ for modifier version boundaries and the calibration composition exceptions.
 ### Profiles
 ```bash
 # Auto-detect (default)
-./submit.py --config infer/icarus/latest --source data.root
+sprod --config infer/icarus/latest --source data.root
 
 # High-performance A100
-./submit.py --config infer/icarus/latest --source data.root --profile s3df_ampere
+sprod --config infer/icarus/latest --source data.root --profile s3df_ampere
 
 # Cheaper RTX 2080 Ti
-./submit.py --config infer/icarus/latest --source data.root --profile s3df_turing
+sprod --config infer/icarus/latest --source data.root --profile s3df_turing
 
 # CPU only
-./submit.py --config infer/icarus/latest --source data.root --profile s3df_milano
+sprod --config infer/icarus/latest --source data.root --profile s3df_milano
 
 # ANL/Polaris debug queue
-./submit.py --config infer/icarus/latest --source data.root --profile anl_polaris_debug
+sprod --config infer/icarus/latest --source data.root --profile anl_polaris_debug
 
 # Preload model weights before submitting
-./submit.py --config infer/2x2/full_chain_240819.yaml --source data.root --profile anl_polaris_debug --preload
+sprod --config infer/2x2/full_chain_240819.yaml --source data.root --profile anl_polaris_debug --preload
 
 # Preload only for external production pipelines
-./scripts/preload_downloads.py infer/2x2/full_chain_240819.yaml
+sprod preload infer/2x2/full_chain_240819.yaml
 ```
 
 ### Job Control
 ```bash
 # Split the file list across 50 tasks as evenly as possible
-./submit.py --config infer/icarus/latest --source data/*.root --ntasks 50
+sprod --config infer/icarus/latest --source data/*.root --ntasks 50
 
 # Multiple files per task
-./submit.py --config infer/icarus/latest --source data/*.root --files-per-task 5
+sprod --config infer/icarus/latest --source data/*.root --files-per-task 5
 
 # Start a persistent training run with independent train/validation inputs
-./submit.py --config train/generic/uresnet/train_240718.yaml \
+sprod --config train/generic/uresnet/train_240718.yaml \
   --stage train --run-dir /path/to/experiments/uresnet/default \
   --source-list train.txt --val-source-list validation.txt
 
 # Resume from the latest numeric checkpoint
-./submit.py --config train/generic/uresnet/train_240718.yaml \
+sprod --config train/generic/uresnet/train_240718.yaml \
   --stage train --run-dir /path/to/experiments/uresnet/default --resume
 
 # Resume verifies the SPINE checkpoint checksum sidecar when present; legacy checkpoints
 # without sidecars remain supported.
 
 # Validate only checkpoints without complete validation logs
-./submit.py --config /path/to/uresnet_validation.yaml \
+sprod --config /path/to/uresnet_validation.yaml \
   --stage validation --run-dir /path/to/experiments/uresnet/default
 
 # Custom time limit
-./submit.py --config infer/icarus/latest --source data.root --time 2:00:00
+sprod --config infer/icarus/latest --source data.root --time 2:00:00
 
 # Dry run (test without submitting)
-./submit.py --config infer/icarus/latest --source data.root --dry-run
+sprod --config infer/icarus/latest --source data.root --dry-run
 
 # Override SPINE config values
-./submit.py --config infer/generic/latest --source data.root --batch-size 1
+sprod --config infer/generic/latest --source data.root --batch-size 1
 
 # Force container-backed interactive mode
-./submit.py -I --interactive-runtime container --config infer/generic/latest --source data.root --world-size 0
+sprod -I --interactive-runtime container --config infer/generic/latest --source data.root --world-size 0
 
 # Expose CVMFS inside the container
-./submit.py --config infer/icarus/latest --source data.root --cvmfs
+sprod --config infer/icarus/latest --source data.root --cvmfs
 
 # Reduce CUDA allocator fragmentation (opt in)
-./submit.py --config train/generic/uresnet/train_240718.yaml \
+sprod --config train/generic/uresnet/train_240718.yaml \
   --stage train --run-dir /path/to/run --expandable-segments
 ```
 
 ### Pipeline Mode
 ```bash
-./submit.py --pipeline pipelines/my_pipeline.yaml
+sprod --pipeline pipelines/my_pipeline.yaml
 ```
 
 ## Monitoring
@@ -163,25 +163,25 @@ seff JOB_ID
 infer/icarus/latest.cfg
 
 # Latest composite (dynamic)
-./submit.py --config infer/icarus/latest --source data.root
+sprod --config infer/icarus/latest --source data.root
 
 # Specific version
-./submit.py --config infer/icarus/icarus_full_chain_co_250625.yaml --source data.root
+sprod --config infer/icarus/icarus_full_chain_co_250625.yaml --source data.root
 
 # With modifiers
-./submit.py --config infer/icarus/latest --source data.root --apply-mods data lite
+sprod --config infer/icarus/latest --source data.root --apply-mods data lite
 ```
 
 ### Other Detectors
 ```bash
 # SBND
-./submit.py --config infer/sbnd/sbnd_full_chain_240918.cfg --source data.root
+sprod --config infer/sbnd/sbnd_full_chain_240918.cfg --source data.root
 
 # 2x2
-./submit.py --config infer/2x2/2x2_full_chain_240819.cfg --source data.root
+sprod --config infer/2x2/2x2_full_chain_240819.cfg --source data.root
 
 # ND-LAR
-./submit.py --config infer/nd-lar/nd-lar_full_chain_ovl_250806.cfg --source data.root
+sprod --config infer/nd-lar/nd-lar_full_chain_ovl_250806.cfg --source data.root
 ```
 
 | Problem | Solution |
@@ -211,5 +211,5 @@ runs/TIMESTAMP_JOBNAME/
 ## Full Help
 
 ```bash
-./submit.py --help
+sprod --help
 ```

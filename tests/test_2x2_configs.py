@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from src.pipeline import PipelineDefinition
+from spine_prod.pipeline import PipelineDefinition
 
 spine_config = pytest.importorskip("spine.config")
 ROOT = Path(__file__).resolve().parents[1]
@@ -248,7 +248,7 @@ def test_metric_evaluation_does_not_require_optical_or_trigger_products(version)
 
 
 def test_latest_inference_keeps_published_checkpoint(tmp_path):
-    from src.config import ConfigManager
+    from spine_prod.config import ConfigManager
 
     generated = ConfigManager(ROOT).create_latest_config("2x2", tmp_path)
     latest = spine_config.load_config_file(generated, download=False)

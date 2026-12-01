@@ -7,9 +7,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import controller, runtime, service, state
+from spine_prod.continuation import controller, service, state
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[2] / "src/spine_prod/cli"
 
 
 @pytest.mark.parametrize(
@@ -71,7 +71,6 @@ def test_controller_cli_dispatches_arguments(monkeypatch, tmp_path, capsys, acti
 @pytest.mark.parametrize(
     "script, module, method, arguments",
     [
-        ("continuation_runtime.py", runtime, "main", []),
         ("continuation_service.py", service, "tick_registry", ["registry.json"]),
     ],
 )

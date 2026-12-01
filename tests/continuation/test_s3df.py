@@ -9,8 +9,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import controller, s3df, service
-from src.continuation import state as storage
+from spine_prod.continuation import controller, s3df, service
+from spine_prod.continuation import state as storage
 
 
 def test_transport_is_noninteractive_and_local_on_cron_host(monkeypatch):
@@ -41,7 +41,9 @@ def test_s3df_paths_and_block(tmp_path, monkeypatch):
     assert "controller.log" in block
     for suffix in ("%", "\n", "\r"):
         with pytest.raises(ValueError, match="Unsupported"):
-            s3df.schedule_block("account", registry, tmp_path / ("bad" + suffix))
+            s3df.schedule_block(
+                "account", tmp_path / ("bad" + suffix) / "registry", tmp_path
+            )
 
 
 def test_preflight_uses_cron_environment_and_reports_errors(tmp_path, monkeypatch):
@@ -159,7 +161,7 @@ def test_preflight_entrypoint(monkeypatch):
     monkeypatch.setattr(
         sys, "argv", ["continuation_service.py", "manifest.json", "--preflight-s3df"]
     )
-    runpy.run_path("scripts/continuation_service.py", run_name="__main__")
+    runpy.run_path("src/spine_prod/cli/continuation_service.py", run_name="__main__")
     target.assert_called_once_with("manifest.json")
 
 

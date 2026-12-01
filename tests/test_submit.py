@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-import submit
+from spine_prod.cli import submit
 
 
 def run_main(*args, submitter=None):
@@ -795,7 +795,7 @@ def test_old_python_reports_requirement_before_submission_imports(version):
     import subprocess
     from pathlib import Path
 
-    package = Path(__file__).resolve().parents[1] / "src" / "__init__.py"
+    package = Path(__file__).resolve().parents[1] / "src/spine_prod" / "__init__.py"
     probe = (
         "import runpy, sys; "
         f"sys.version_info = {version!r}; "

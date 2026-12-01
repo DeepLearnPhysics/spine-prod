@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from src.client.base import BatchClient
+from spine_prod.client.base import BatchClient
 
 
 def test_load_template_reads_repository_template(tmp_path):

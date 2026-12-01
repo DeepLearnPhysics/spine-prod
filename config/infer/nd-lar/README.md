@@ -55,7 +55,7 @@ target-qualified inputs; the primary source controls traversal and scheduler
 splitting, while every task sees the complete secondary source:
 
 ```bash
-./submit.py --config infer/nd-lar/latest --apply-mods joint \
+sprod --config infer/nd-lar/latest --apply-mods joint \
   --source-list primary=primary.txt secondary=secondary.txt \
   --files-per-task 1
 ```

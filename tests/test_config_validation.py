@@ -33,7 +33,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from src.pipeline import PipelineDefinition
+from spine_prod.pipeline import PipelineDefinition
 
 CONFIG_INFER_ROOT = Path(__file__).parent.parent / "config" / "infer"
 CONFIG_ROOT = CONFIG_INFER_ROOT.parent

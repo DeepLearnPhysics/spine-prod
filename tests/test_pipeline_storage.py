@@ -4,7 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from src.pipeline.storage import archive_plans, validate_cache_storage, working_stages
+from spine_prod.pipeline.storage import (
+    archive_plans,
+    validate_cache_storage,
+    working_stages,
+)
 
 
 def test_relocation_preserves_references_and_avoids_cascade(tmp_path):
@@ -100,7 +104,7 @@ def test_archive_plan_and_render(mock_submitter, tmp_path, profile, cpu, monkeyp
     assert len(scripts) == 1
     content = scripts[0].read_text()
     assert "producer-identity" in content
-    assert "cache_archive.py archive" in content
+    assert "__main__.py cache archive" in content
     assert "afterok:42" in content
     metadata.write_text("{}")
     with pytest.raises(ValueError, match="publication identity"):

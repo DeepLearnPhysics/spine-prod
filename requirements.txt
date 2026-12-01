@@ -1,3 +1,2 @@
-# Base requirements
-jinja2>=3.0.0
-pyyaml>=5.0.0
+# Dependencies are maintained in pyproject.toml. Run from the repository root.
+-e .

@@ -57,7 +57,7 @@ def test_smoke_submission(workspace_root, tmp_path, site, explicit_python):
     assert metadata["val_num_entries"] == 16
     assert metadata["profile_config"]["nodes"] == 2
     script = next((run / "latest").glob("submit.*")).read_text()
-    assert "distributed_launch.py" in script
+    assert "_distributed" in script
     if explicit_python:
         assert str(checkout / "bin/run.py") in script
     assert "--set train.save_epoch=null" in script

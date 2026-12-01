@@ -5,9 +5,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import controller, service
-from src.continuation.state import atomic_json, manifest_path, read
-from src.continuation.update import enable_parallel
+from spine_prod.continuation import controller, service
+from spine_prod.continuation.state import atomic_json, manifest_path, read
+from spine_prod.continuation.update import enable_parallel
 
 
 def record(name, deps, status="waiting", continuation=False, root=None):
@@ -99,7 +99,7 @@ def test_training_siblings_resume_and_gate_consumers(tmp_path, monkeypatch):
     [("dune-hd-10kt-1x2x6", "261022"), ("dune-vd-10kt-1x8x6", "261117")],
 )
 def test_upgrade_real_campaign(tmp_path, detector, version):
-    from src.pipeline import PipelineDefinition
+    from spine_prod.pipeline import PipelineDefinition
 
     source = f"pipelines/{detector}/full_chain_{version}.yaml"
     stages = PipelineDefinition.load(source, workspace_override=str(tmp_path)).stages
@@ -181,8 +181,8 @@ def test_upgrade_rejects_wrong_workspace_without_changes(tmp_path):
     "fault", [None, "inactive", "archive_kind", "identity", "backup"]
 )
 def test_parallel_migration_archives_and_safety_checks(tmp_path, monkeypatch, fault):
-    from src import pipeline as definitions
-    from src.continuation import update
+    from spine_prod import pipeline as definitions
+    from spine_prod.continuation import update
 
     stages = [
         dict(name="cache", run_dir=str(tmp_path / "cache")),
@@ -230,11 +230,14 @@ def test_parallel_migration_cli(tmp_path, monkeypatch, allocation_option):
     import sys
     from pathlib import Path
 
-    from src.continuation import update
+    from spine_prod.continuation import update
 
     migrate = Mock()
     monkeypatch.setattr(update, "enable_parallel", migrate)
-    script = Path(__file__).resolve().parents[2] / "scripts/update_continuation.py"
+    script = (
+        Path(__file__).resolve().parents[2]
+        / "src/spine_prod/cli/update_continuation.py"
+    )
     args = [
         str(script),
         "manifest.json",

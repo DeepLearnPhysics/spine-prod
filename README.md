@@ -23,14 +23,38 @@ storage setup, scheduling policy, and controller operations.
 git clone https://github.com/DeepLearnPhysics/spine-prod.git
 cd spine-prod
 
-# Configure environment
+# Install the command and dependencies (editable for a development checkout)
+python3 -m pip install -e .
+
+# Optional: expose configuration paths to external SPINE commands
 source configure.sh
 ```
 
 **Python support:** spine-prod supports Python **3.10–3.13**, including helpers
 executed inside the SPINE container (currently Python 3.10). Select a supported
-interpreter on the submission host before installing `requirements.txt` and
-running `submit.py`; `configure.sh` does not activate a Python environment.
+interpreter on the submission host before installing `spine-prod` and
+running `sprod`; `configure.sh` does not activate a Python environment.
+
+A normal `python3 -m pip install .` also works: the wheel contains the maintained
+configs, pipelines, scheduler templates, and runtime defaults. No checkout or
+`configure.sh` is required for `sprod` itself. Use `sprod paths` to locate these
+resources. Downloaded weights use `$SPINE_CACHE_DIR` when set, otherwise
+`$XDG_CACHE_HOME/spine/weights` (default `~/.cache/spine/weights`). Use `source "$(sprod paths)/configure.sh"` for external SPINE commands.
+
+| Command | Purpose |
+| --- | --- |
+| `sprod --config ...` / `sprod submit ...` | Submit jobs or pipelines |
+| `sprod continue ACTION MANIFEST` | Inspect, advance, retry, or finish a campaign |
+| `sprod update MANIFEST ...` | Change future allocations |
+| `sprod stop JOB_ID` | Gracefully finish a running training job |
+| `sprod cache archive/restore ...` | Archive or restore cached data |
+| `sprod preload CONFIG ...` | Fetch config download assets |
+| `sprod logs SOURCE [DESTINATION]` | Pull lightweight diagnostics with rsync |
+| `sprod paths` | Locate installed resources |
+
+Each command accepts `--help`. `python3 -m spine_prod` is equivalent to `sprod`.
+The root `submit.py` remains a thin submission entry point after installation;
+former operational entry points under `scripts/` have been removed.
 
 Available site options reported in November 2026:
 
@@ -80,74 +104,74 @@ source configure.sh
 
 ```bash
 # Detector shorthand resolves to the latest composite config
-./submit.py --config infer/icarus --source /path/to/data.root
+sprod --config infer/icarus --source /path/to/data.root
 
 # Run on a single file
-./submit.py --config infer/icarus/latest --source /path/to/data.root
+sprod --config infer/icarus/latest --source /path/to/data.root
 
 # Run data-only processing on multiple files (glob)
-./submit.py --config infer/icarus/latest --apply-mods data --source /path/to/data/*.root
+sprod --config infer/icarus/latest --apply-mods data --source /path/to/data/*.root
 
 # Convert LArCV simulation into SPINE truth objects for spinal-tap
-./submit.py --config convert/icarus --source /path/to/simulation.root
+sprod --config convert/icarus --source /path/to/simulation.root
 
 # Run from a file list (recommended)
-./submit.py --config infer/2x2/latest --source-list file_list.txt
+sprod --config infer/2x2/latest --source-list file_list.txt
 ```
 
 ### 3. Advanced Usage
 
 ```bash
 # Use a specific resource profile
-./submit.py --config infer/icarus/latest --source data/*.root --profile s3df_turing
+sprod --config infer/icarus/latest --source data/*.root --profile s3df_turing
 
 # Process all matched files in a single job (default behavior)
-./submit.py --config infer/icarus/latest --source data/*.root
+sprod --config infer/icarus/latest --source data/*.root
 
 # Process multiple files per task explicitly
-./submit.py --config infer/icarus/latest --source data/*.root --files-per-task 5
+sprod --config infer/icarus/latest --source data/*.root --files-per-task 5
 
 # Resolve the source, keep its first two files, then split those files into tasks
-./submit.py --config infer/icarus/latest --source-list files.txt --num-files 2 --files-per-task 1
+sprod --config infer/icarus/latest --source-list files.txt --num-files 2 --files-per-task 1
 
 # Overlay independent ND-LAr primary and secondary samples during inference
-./submit.py --config infer/nd-lar/latest --apply-mods joint \
+sprod --config infer/nd-lar/latest --apply-mods joint \
   --source-list primary=primary.txt secondary=secondary.txt
 
 # Survey entries and give each group of up to two primary files a disjoint
 # range of secondary events; run at most four tasks concurrently
-./submit.py --config infer/nd-lar/latest --apply-mods joint \
+sprod --config infer/nd-lar/latest --apply-mods joint \
   --joint-file-mode balanced \
   --source-list primary=primary.txt secondary=secondary.txt \
   --files-per-task 2 --ntasks 4
 
 # Split the file list across 50 tasks as evenly as possible
-./submit.py --config infer/icarus/latest --source data/*.root --ntasks 50
+sprod --config infer/icarus/latest --source data/*.root --ntasks 50
 
 # Start a persistent training run using the loader defined in the config
-./submit.py --config train/generic/uresnet/train_240718.yaml \
+sprod --config train/generic/uresnet/train_240718.yaml \
   --stage train --run-dir /path/to/experiments/uresnet/default \
   --source-list train.txt --val-source-list validation.txt \
   --num-files 2 --val-num-files 1
 
 # Run a multi-stage pipeline
-./submit.py --pipeline pipelines/icarus_production_example.yaml
+sprod --pipeline pipelines/icarus_production_example.yaml
 
 # Ask a running training job to checkpoint and finish successfully
-./submit.py --graceful-stop 12345678
+sprod --graceful-stop 12345678
 
 # Dry run (see what would be submitted)
-./submit.py --config infer/icarus/latest --source test.root --dry-run
+sprod --config infer/icarus/latest --source test.root --dry-run
 
 # Interactive mode (test locally without batch submission)
-./submit.py --interactive --config infer/icarus/latest --source test.root
-./submit.py -I --config infer/icarus/latest --source-list files.txt --task-id 2
+sprod --interactive --config infer/icarus/latest --source test.root
+sprod -I --config infer/icarus/latest --source-list files.txt --task-id 2
 ```
 
 Balanced joint sharding currently supports local LArCV ROOT files and requires
 `uproot` or PyROOT on the submission host. Install the optional dependencies with
 `python3 -m pip install -r requirements-joint.txt`; PyROOT is not needed when
-uproot is installed. The survey runs where `submit.py` runs, so worker environments
+uproot is installed. The survey runs where `sprod` runs, so worker environments
 need no additional survey dependency. It surveys
 one reference `*_tree` per file (the first in sorted tree-name order), without
 loading the other products' tree metadata. Add `--joint-validate-trees` to check
@@ -213,16 +237,16 @@ Interactive mode performs all the same config composition, file chunking, and en
 
 ```bash
 # Test a config on one file
-./submit.py -I --config infer/icarus/latest --source /path/to/test.root
+sprod -I --config infer/icarus/latest --source /path/to/test.root
 
 # Force container-backed interactive execution
-./submit.py -I --interactive-runtime container --config infer/generic/latest --source test.root --world-size 0
+sprod -I --interactive-runtime container --config infer/generic/latest --source test.root --world-size 0
 
 # Test with modifiers applied
-./submit.py -I --config infer/icarus/latest --source test.root --apply-mods data lite
+sprod -I --config infer/icarus/latest --source test.root --apply-mods data lite
 
 # Test a specific task from a split file list
-./submit.py -I --config infer/icarus/latest --source-list files.txt --files-per-task 5 --task-id 2
+sprod -I --config infer/icarus/latest --source-list files.txt --files-per-task 5 --task-id 2
 ```
 
 **Note:** Interactive mode is not supported for pipelines. Use `--dry-run` to preview pipeline submissions.
@@ -249,7 +273,7 @@ directories. Dependencies must be available in the image or through explicit
 source/PYTHONPATH overrides; local interactive execution is unchanged.
 
 ```bash
-./submit.py --spine-path /path/to/spine -I --interactive-runtime local --config infer/generic/latest --source test.root --world-size 0
+sprod --spine-path /path/to/spine -I --interactive-runtime local --config infer/generic/latest --source test.root --world-size 0
 ```
 
 ### EAF Interactive Container Setup
@@ -268,7 +292,8 @@ export SPINE_CONTAINER_RUNTIME_ARGS="--env LD_PRELOAD= --env LC_ALL=C.UTF-8"
 ```
 spine-prod/
 ├── configure.sh             # Environment setup script
-├── submit.py                # Main submission orchestrator
+├── pyproject.toml           # Package metadata, dependencies, and sprod entry point
+├── submit.py                # Legacy submission convenience entry point
 ├── README.md                # This file
 │
 ├── config/                  # All SPINE configs (inference & training)
@@ -304,7 +329,7 @@ spine-prod/
 │   ├── protodune-sp/         # ProtoDUNE-SP cached full-chain training
 │   └── icarus_production_example.yaml
 │
-├── scripts/                 # Utility scripts
+├── src/spine_prod/          # Installable package and sprod commands
 ├── tests/                   # Test suite
 └── runs/                    # Automatic inference run artifacts
 ```
@@ -434,28 +459,28 @@ optional assertion and is rejected when it disagrees with the allocation.
 
 ```bash
 # Auto-detect (default)
-./submit.py --config infer/icarus/latest --source data.root
+sprod --config infer/icarus/latest --source data.root
 
 # Explicit profile
-./submit.py --config infer/icarus/latest --source data.root --profile s3df_turing
+sprod --config infer/icarus/latest --source data.root --profile s3df_turing
 
 # ANL/Polaris using SPINE_CONTAINER_PATH from configure.sh
-./submit.py --config infer/icarus/latest --source data.root --profile anl_polaris_debug
+sprod --config infer/icarus/latest --source data.root --profile anl_polaris_debug
 
 # Override specific resources
-./submit.py --config infer/icarus/latest --source data.root --time 2:00:00 --cpus-per-task 8
+sprod --config infer/icarus/latest --source data.root --time 2:00:00 --cpus-per-task 8
 
 # Exclude known-bad nodes from a Slurm submission
-./submit.py --config infer/icarus/latest --source data.root --exclude sdfampere014
+sprod --config infer/icarus/latest --source data.root --exclude sdfampere014
 
 # Override SPINE configuration values at runtime
-./submit.py --config infer/generic/latest --source data.root --batch-size 1
+sprod --config infer/generic/latest --source data.root --batch-size 1
 
 # Preload model weights on the submit host before submitting
-./submit.py --config infer/2x2/full_chain_240819.yaml --source data.root --profile anl_polaris_debug --preload
+sprod --config infer/2x2/full_chain_240819.yaml --source data.root --profile anl_polaris_debug --preload
 
 # Optional: preload only, useful for external production pipelines
-./scripts/preload_downloads.py infer/2x2/full_chain_240819.yaml
+sprod preload infer/2x2/full_chain_240819.yaml
 ```
 
 ## Training and Validation Runs
@@ -503,7 +528,7 @@ validation:
 ```
 
 ```bash
-./submit.py \
+sprod \
   --config train/generic/uresnet/train_240718.yaml \
   --stage train \
   --run-dir /path/to/experiments/uresnet/default \
@@ -552,7 +577,7 @@ comparable variants of one experiment.
 If training is interrupted, resume the same run explicitly:
 
 ```bash
-./submit.py \
+sprod \
   --config train/generic/uresnet/train_240718.yaml \
   --stage train \
   --run-dir /path/to/experiments/uresnet/default \
@@ -588,15 +613,15 @@ complete checkpoint, update the best checkpoint when appropriate, and exit
 successfully:
 
 ```bash
-./submit.py --graceful-stop 12345678
+sprod --graceful-stop 12345678
 ```
 
 spine-prod detects Slurm through ``scancel`` or PBS through ``qsig``. If both
 scheduler clients are available on the submit host, select one explicitly:
 
 ```bash
-./submit.py --graceful-stop 12345678 --scheduler slurm
-./submit.py --graceful-stop 12345678.server --scheduler pbs
+sprod --graceful-stop 12345678 --scheduler slurm
+sprod --graceful-stop 12345678.server --scheduler pbs
 ```
 
 On Slurm, spine-prod signals only the batch shell with ``SIGUSR1``; on PBS it
@@ -618,7 +643,7 @@ inspect the scheduler command without signaling the job.
 Attach standalone validation to the training run:
 
 ```bash
-./submit.py \
+sprod \
   --config /path/to/uresnet_validation.yaml \
   --stage validation \
   --run-dir /path/to/experiments/uresnet/default \
@@ -638,7 +663,7 @@ CSV files beside the training logs, which is the layout expected by
 `TrainDrawer`. Additional suites use an isolated name:
 
 ```bash
-./submit.py \
+sprod \
   --config /path/to/uresnet_data_validation.yaml \
   --stage validation \
   --validation-name data \
@@ -721,7 +746,7 @@ apply last. Profiles requiring more GPU memory than the destination provides
 are rejected; allocation correspondence does not imply identical performance.
 
 ```bash
-./submit.py --pipeline pipelines/dune-vd-10kt-1x8x6/full_chain_261117.yaml \
+sprod --pipeline pipelines/dune-vd-10kt-1x8x6/full_chain_261117.yaml \
   --site nersc --account YOUR_PROJECT --workspace /path/to/vd-run \
   --continuation-dir "$SCRATCH/vd-state" \
   --cache-dir "$SCRATCH/vd-cache" \
@@ -804,7 +829,7 @@ and each expanded stage remains an independent scheduler job.
 ### Submit Pipeline
 
 ```bash
-./submit.py \
+sprod \
   --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/production
 ```
@@ -814,7 +839,7 @@ in turn take precedence over `defaults`. This is useful for launch-specific
 software and scheduler settings:
 
 ```bash
-./submit.py \
+sprod \
   --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/production \
   --spine-path /path/to/spine \
@@ -835,7 +860,7 @@ After canceling or confirming termination of a failed pipeline submission,
 restart it at the first failed stage while retaining its workspace:
 
 ```bash
-./submit.py \
+sprod \
   --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/production \
   --from-stage cache_train_fragment_graphs
@@ -850,7 +875,7 @@ range should be regenerated.
 Use `--skip-stage NAME [NAME ...]` to reuse completed stages within that range:
 
 ```bash
-./submit.py \
+sprod \
   --pipeline pipelines/sbnd/full_chain_261029.yaml \
   --workspace /path/to/production \
   --from-stage train_grappa_shower \
@@ -867,7 +892,7 @@ verify that the existing artifacts are complete or compatible.
 For a sparse repair, select multiple stages in one option:
 
 ```bash
-./submit.py \
+sprod \
   --pipeline pipelines/my_pipeline.yaml \
   --workspace /path/to/production \
   --select-stage cache_train_segmentation cache_validation_segmentation \
@@ -1021,7 +1046,7 @@ Each job saves complete metadata for reproducibility:
   "num_files": 100,
   "job_ids": ["12345", "12346"],
   "submitted": "2026-01-01T14:30:22",
-  "command": "./submit.py --config ..."
+  "command": "sprod --config ..."
 }
 ```
 
@@ -1061,13 +1086,13 @@ This is especially useful for large-scale production to save disk space by remov
 
 ```bash
 # Use custom LArCV installation
-./submit.py --config infer/icarus/latest --source data.root --larcv-path /path/to/larcv
+sprod --config infer/icarus/latest --source data.root --larcv-path /path/to/larcv
 
 # Use custom flash-matching setup
-./submit.py --config infer/icarus/latest --source data.root --flashmatch-path /path/to/flashmatch
+sprod --config infer/icarus/latest --source data.root --flashmatch-path /path/to/flashmatch
 
 # Expose CVMFS inside the container
-./submit.py --config infer/icarus/latest --source data.root --cvmfs
+sprod --config infer/icarus/latest --source data.root --cvmfs
 ```
 
 `--expandable-segments` exports
@@ -1092,17 +1117,17 @@ source configure.sh
 
 ```bash
 # Submit with dependency on another job
-./submit.py --config path/to/downstream_stage.yaml --source output/*.h5 --dependency afterok:12345
+sprod --config path/to/downstream_stage.yaml --source output/*.h5 --dependency afterok:12345
 ```
 
 ### Array Job Optimization
 
 ```bash
 # Process 5 files per job (reduces overhead)
-./submit.py --config infer/icarus/latest --source data/*.root --files-per-task 5
+sprod --config infer/icarus/latest --source data/*.root --files-per-task 5
 
 # Limit concurrent tasks to 50
-./submit.py --config infer/icarus/latest --source data/*.root --ntasks 50
+sprod --config infer/icarus/latest --source data/*.root --ntasks 50
 ```
 
 ## Detector-Specific Guides
@@ -1113,22 +1138,22 @@ ICARUS uses split cryostat processing with cosmic overlay:
 
 ```bash
 # Standard cosmic overlay processing
-./submit.py --config infer/icarus/latest --source data.root
+sprod --config infer/icarus/latest --source data.root
 
 # Data-only mode (no truth labels)
-./submit.py --config infer/icarus/latest --apply-mods data --source data.root
+sprod --config infer/icarus/latest --apply-mods data --source data.root
 
 # NuMI beam configuration
-./submit.py --config infer/icarus/latest --apply-mods numi --source data.root
+sprod --config infer/icarus/latest --apply-mods numi --source data.root
 
 # Lite output (reduced file size)
-./submit.py --config infer/icarus/latest --apply-mods data lite --source data.root
+sprod --config infer/icarus/latest --apply-mods data lite --source data.root
 ```
 
 ### SBND
 
 ```bash
-./submit.py --config infer/sbnd/latest --source data.root
+sprod --config infer/sbnd/latest --source data.root
 ```
 
 ### 2x2
@@ -1136,13 +1161,13 @@ ICARUS uses split cryostat processing with cosmic overlay:
 2x2 uses higher resource requirements:
 
 ```bash
-./submit.py --config infer/2x2/latest --source data.root --profile s3df_ampere
+sprod --config infer/2x2/latest --source data.root --profile s3df_ampere
 ```
 
 ### ND-LAr
 
 ```bash
-./submit.py --config infer/nd-lar/latest --source data.root
+sprod --config infer/nd-lar/latest --source data.root
 ```
 
 ## Troubleshooting
@@ -1181,19 +1206,19 @@ pip install jinja2 pyyaml
 
 **Solution:** Use a profile with more memory or override memory:
 ```bash
-./submit.py --config infer/icarus/latest --source data.root --profile s3df_ampere
+sprod --config infer/icarus/latest --source data.root --profile s3df_ampere
 ```
 
 Or override memory:
 ```bash
-./submit.py --config infer/icarus/latest --source data.root --mem-per-cpu 16g
+sprod --config infer/icarus/latest --source data.root --mem-per-cpu 16g
 ```
 
 ### Job Time Limit
 
 **Solution:** Request more time:
 ```bash
-./submit.py --config infer/icarus/latest --source data.root --time 4:00:00
+sprod --config infer/icarus/latest --source data.root --time 4:00:00
 ```
 
 ## Best Practices
@@ -1204,10 +1229,10 @@ Always test configurations on a small sample:
 
 ```bash
 # Test with dry run
-./submit.py --config infer/icarus/latest --source test.root --dry-run
+sprod --config infer/icarus/latest --source test.root --dry-run
 
 # Test with single file
-./submit.py --config infer/icarus/latest --source test.root
+sprod --config infer/icarus/latest --source test.root
 ```
 
 ### 2. Use Appropriate Profiles
@@ -1220,10 +1245,10 @@ Always test configurations on a small sample:
 
 ```bash
 # For many small files, batch them
-./submit.py --config infer/icarus/latest --source small_files/*.root --files-per-task 10
+sprod --config infer/icarus/latest --source small_files/*.root --files-per-task 10
 
 # For large files, process individually
-./submit.py --config infer/icarus/latest --source large_files/*.root --files-per-task 1
+sprod --config infer/icarus/latest --source large_files/*.root --files-per-task 1
 ```
 
 ### 4. Monitor Resource Usage

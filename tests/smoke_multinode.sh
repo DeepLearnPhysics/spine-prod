@@ -46,7 +46,7 @@ case "$site" in
 esac
 # Retain NCCL initialization details in the attempt logs for rank/network diagnosis.
 export NCCL_DEBUG="${NCCL_DEBUG:-INFO}"
-"${SPINE_PROD_PYTHON:-python3}" "$repo_dir/submit.py" \
+"${SPINE_PROD_PYTHON:-python3}" -m spine_prod submit \
     --config train/generic/uresnet/train_240718.yaml \
     --stage train --run-dir "$run_dir" \
     --account "$account" "${resources[@]}" \
