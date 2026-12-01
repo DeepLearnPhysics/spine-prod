@@ -18,7 +18,8 @@ no detector files are copied locally. `--tasks` defaults to `j000000-000004`.
 `--dry-run` installs dependencies and writes configs and submission plans without
 submitting jobs. Use a new workspace for the subsequent real launch.
 
-The SPINE pin includes v1.5.7 and PIMM PR #192. The container defaults to
+The SPINE pin includes v1.5.7, PIMM PR #192 and the integer batch-count
+conversion fix needed for large graphs. The container defaults to
 `/sdf/data/neutrino/images/spine_v1-5-7.sif`; if absent, the launcher pulls the
 1.5.7 image into the workspace. `--image` selects an existing SIF. The container
 supplies torch, MinkowskiEngine and graph dependencies. Only the HDF5 filter is
