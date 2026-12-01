@@ -23,6 +23,14 @@ def environment(monkeypatch):
     monkeypatch.setenv("SPINE_PROD_BASEDIR", str(ROOT.parent))
     monkeypatch.setenv("SBND_DATA_DIR", "/test/sbnd-data")
     monkeypatch.setenv("ICARUS_DATA_DIR", "/test/icarus-data")
+    monkeypatch.setenv(
+        "ICARUS_TRIGGER_FILE",
+        "/sdf/data/neutrino/icarus/trigger/trigger_04032026.csv",
+    )
+    monkeypatch.setenv(
+        "ICARUS_UNBLINDING_FILE",
+        "/sdf/data/neutrino/icarus/db/blinding/unblinded_event_list_run2_all.txt",
+    )
 
 
 def compose(*paths):

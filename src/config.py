@@ -94,9 +94,11 @@ class ConfigManager:
             Detector name or 'unknown_detector'
         """
         config_path = Path(self.normalize_config_request(config))
-        for detector in self.profiles["detectors"]:
-            if detector in str(config_path):
-                return detector
+        # Match the nearest complete path component, never a substring of the
+        # checkout name (e.g. spine-prod-icarus can contain other detectors).
+        for component in reversed(config_path.parts):
+            if component in self.profiles["detectors"]:
+                return component
         return "unknown_detector"
 
     def detect_config_family(self, config: str) -> str:

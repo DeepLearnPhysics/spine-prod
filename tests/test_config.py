@@ -59,6 +59,11 @@ def test_get_profile_rejects_unknown_name(manager):
 def test_detect_detector_returns_unknown_for_unrecognized_path(manager):
     assert manager.detect_detector("infer/icarus/base.yaml") == "icarus"
     assert manager.detect_detector("infer/other/base.yaml") == "unknown_detector"
+    assert (
+        manager.detect_detector("/tmp/spine-prod-icarus/infer/other/base.yaml")
+        == "unknown_detector"
+    )
+    assert manager.detect_detector("/tmp/other/infer/icarus/base.yaml") == "icarus"
 
 
 def test_deprecated_detector_aliases_are_normalized_with_warning(manager):
