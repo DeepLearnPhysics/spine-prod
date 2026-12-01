@@ -113,7 +113,9 @@ checkpoint margin and a 30-minute total budget **per stage**. It trains for
 2,000 steps, then runs a separate 20-step training stage. The short chunk is a
 test setting, not a production recommendation. It installs the normal managed
 cron entry, which retires once no registered campaign needs monitoring. The helper refuses to replace the account controller when its registry already
-has enabled campaigns. Run this phase after those registrations retire, or use
+has enabled campaigns that are unfinished or whose controller has not retired.
+Completed campaigns retained in a stopped registry are allowed and left intact.
+Run this phase after existing campaigns finish and their controller retires, or use
 another authorized account selected during preparation.
 
 The helper reports incomplete or failed jobs rather than waiting on the login

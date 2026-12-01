@@ -12,6 +12,24 @@ import venv
 from pathlib import Path
 
 
+def check_idle_registry(registry):
+    """Allow retired completed campaigns; preserve active or uncertain state."""
+    if not registry.exists():
+        return
+    data = json.loads(registry.read_text())
+    enabled = [
+        name for name, entry in data["pipelines"].items() if entry.get("enabled", True)
+    ]
+    if not enabled:
+        return
+    if data.get("schedule_state") != "stopped":
+        raise ValueError("This account's continuation controller has not retired")
+    for name in enabled:
+        state = json.loads(Path(name).read_text())
+        if state.get("state") != "completed":
+            raise ValueError(f"Existing campaign is not completed: {name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -220,14 +238,13 @@ def main():
             / settings["account"]
             / "registry.json"
         )
-        if registry.exists():
-            entries = json.loads(registry.read_text())["pipelines"]
-            if any(entry.get("enabled", True) for entry in entries.values()):
-                parser.error(
-                    "This account has enabled continuation registrations. Wait for them "
-                    "to retire or use another authorized account for this smoke; "
-                    "the test must not replace an active account's shared controller."
-                )
+        try:
+            check_idle_registry(registry)
+        except (OSError, ValueError, KeyError) as exc:
+            parser.error(
+                f"{exc}. The smoke must not replace an active or uncertain account "
+                "controller; inspect existing registrations before proceeding."
+            )
         run(
             sprod,
             "--pipeline",
