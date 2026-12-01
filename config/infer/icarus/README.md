@@ -51,7 +51,7 @@ Each top-level configuration file (e.g., `full_chain_co_250625.yaml`) includes t
 
 Features that previously required separate config files (e.g., `*_data_*`, `*_lite_*`, `*_numi_*`) are now handled through:
 
-1. **Modifiers** in the `modifier/` directory that can be applied to any base configuration
+1. **Modifiers** in the `modifier/` directory selected according to the base configuration’s compatibility metadata
 2. **CLI composition** with `--apply-mods` when running inference
 3. **Include statements** that compose functionality from different modules
 
@@ -286,5 +286,5 @@ Matching staged pipelines are available under `pipelines/icarus/`. The additiona
 `full_chain_co_261106.yaml` training candidate starts from the May 2026 model and
 MPV/MPR v5 dataset, with current interaction-target policies and orientation
 supervision. It does not replace the released `full_chain_co_260501.yaml` selected
-by `latest`. See `pipelines/README.md` for datasets, cryostat/index handling,
+by `latest`. See [the pipeline catalog](../../../pipelines/README.md) for datasets, cryostat/index handling,
 resource starting points, optional augmentation, and the calibration environment.

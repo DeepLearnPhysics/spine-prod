@@ -1,7 +1,5 @@
 # Summary of ND-LAr full chain configurations and their characteristics
 
-**NOTE: These configurations have been refactored to YAML format using modular includes. See the "Configuration Structure" section below for details.**
-
 The configurations below have been trained on ND-LAr MPV/MPR datasets. This summary is divided by training/validation dataset.
 
 ## Configuration Structure

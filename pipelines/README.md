@@ -1,6 +1,8 @@
-# Pipeline Examples
+# Detector pipeline catalog
 
-This directory contains example pipeline definitions for multi-stage SPINE processing.
+This directory contains maintained detector training workflows and example
+pipelines. For submission, site mapping, and restart semantics, see the
+[pipeline operations guide](../docs/pipelines.md).
 
 ## Pipeline Format
 
@@ -467,10 +469,13 @@ post-processing gain correction. Released inference models and their
 
 ## DUNE-HD staged training
 
-`dune-hd-10kt-1x2x6/full_chain_261022.yaml` trains a new six-component candidate
-on MPV/MPR v1, using `dune10kt_v4_1x2x6` geometry and six PID classes. The
-released `260202`, `260510`, and `260626` inference configurations and their
-`latest` selection remain unchanged. Use a new workspace for this candidate.
+`dune-hd-10kt-1x2x6/full_chain_261022.yaml` is a six-component training recipe
+using `dune10kt_v4_1x2x6` geometry and six PID classes. It produced the released
+`261130` model on **HD MPV/MPR v3**, with a 50/50 CC-like/NC-like MPV mix.
+The checked-in source-list defaults still point to v1; supply v3 lists with
+`--source-list` and `--val-source-list` to train on the production dataset.
+Earlier dated inference configurations remain unchanged; `latest` selects the
+November release components. Use a fresh workspace for a new training campaign.
 
 The candidate converts collection charge with `1 / 0.005045`, approximately
 198.2160555 electrons/ADC, before modified-box recombination. This is the
@@ -492,31 +497,27 @@ Train and validation sources default to
 Training validation uses `[0.0, 0.5)` of the accepted validation domain;
 full-chain evaluation uses `[0.5, 1.0)` of the validation source.
 
-These resource settings are initial estimates pending the FD-HD smoke test:
+Current HD `261022` defaults after review of the completed campaign:
 
 | Trainer | A100 GPUs | Batch | Epoch limit | Time limit |
 | --- | ---: | --- | ---: | --- |
 | Deghosting | 4 | 12 global | 50 | 120 h |
-| UResNet-PPN | 4 | 32 per rank | 100 | 72 h |
-| Graph-SPICE | 4 | 32 per rank | 50 | 48 h |
-| Shower GrapPA | 4 | 32 per rank (128 global) | 50 | 24 h |
-| Track GrapPA | 1 | 32 | 50 | 16 h |
-| Interaction GrapPA | 1 | 128 | 50 | 8 h |
+| UResNet-PPN | 4 | 48 per rank | 100 | 72 h |
+| Graph-SPICE | 4 | 64 per rank | 50 | 48 h |
+| Shower GrapPA | 4 | 16 per rank (64 global) | 50 | 24 h |
+| Track GrapPA | 1 | 64 | 50 | 16 h |
+| Interaction GrapPA | 1 | 256 | 50 | 8 h |
 
-All FD-HD and FD-VD pipelines request a full GPU node for shower GrapPA,
-with an explicit pipeline override of 32 events per GPU (128 global on four
-GPUs). This is a throughput-tuning starting point: the VD baseline at 16 events
-on one GPU peaked at 4.18 GB allocated and 14.04 GB reserved, with median
-iteration/load times of 81/7 ms. Four-GPU throughput and the larger batch still
-need benchmarking. Learning rate, validation cadence in epochs, and training
-time budgets are unchanged. Existing continuation campaigns retain their saved
+FD-HD and FD-VD shower training requests a full GPU node. The recipes now
+have different minibatches: 16 per GPU for HD `261022`, 32 for VD `261117`.
+These are follow-up resource choices, not a claim that every setting was used
+in the completed baseline. Existing continuation campaigns retain their saved
 allocation and batch settings; changing world size is not a transparent resume.
 
-The FD-HD smoke run exhausted GPU memory with four events per rank. All FD-HD
-revisions therefore use three events per rank (12 global) for deghosting,
-while retaining the 500,000-point filter. This reduced batch awaits validation.
+HD deghosting retains three events per GPU (12 global) and the 500,000-point
+filter following an earlier GPU-memory failure with four events per GPU.
 
-Cache stages and raw metrics each allow eight hours; export and reporting allow
+The HD YAML requests eight hours for cache stages and raw metrics; export and reporting allow
 30 minutes. Cache batches are 4 for deghosting, 16 for segmentation and fragment
 graphs, and 128 for particle graphs. Trainers use eight loader workers, Adam at
 0.001, validation-loss early stopping, and best-checkpoint selection. The
@@ -545,6 +546,35 @@ orientation loss. February defaults to
 `/sdf/data/neutrino/dune/sim/mpvmpr_v0/`; the v1 recipes use
 `/sdf/data/neutrino/dune/sim/hd/mpvmpr_v1/`. Keep separate workspaces for
 calibration revisions.
+
+## DUNE-VD staged training
+
+`dune-vd-10kt-1x8x6/full_chain_261117.yaml` trains the six-component VD model
+with VD geometry and calibration. This recipe produced the released `261130`
+checkpoint on **VD MPV/MPR v0**, with a 50/50 CC-like/NC-like MPV mix.
+The source-list defaults point to `/sdf/data/neutrino/dune/sim/vd/mpvmpr_v0/`;
+override both lists for another site or dataset.
+
+| Trainer | A100 GPUs | Batch | Epoch limit | Time budget |
+| --- | ---: | --- | ---: | --- |
+| Deghosting | 4 | 24 global | 50 | 120 h |
+| UResNet-PPN | 4 | 64 per rank | 100 | 72 h |
+| Graph-SPICE | 4 | 64 per rank | 50 | 48 h |
+| Shower GrapPA | 4 | 32 per rank | 50 | 24 h |
+| Track GrapPA | 1 | 128 | 50 | 16 h |
+| Interaction GrapPA | 1 | 256 | 50 | 8 h |
+
+These are current follow-up defaults, not necessarily the settings used to train
+the released checkpoint. VD evaluation allows two hours; cache stages retain
+eight-hour YAML requests. Scans, weight export, and report reduction allow
+30 minutes. As for HD, training validation uses the first half of the accepted
+validation domain and evaluation uses the second half.
+
+For both FD recipes, `--site nersc` replaces cache allocation settings with the
+site policy: up to 100 tasks, capped by file count, and 30 minutes per task.
+Training time becomes the overall continuation budget, with 1–24-hour grants
+by default. These site policies apply to new submissions; existing campaigns
+retain their saved values until explicitly updated.
 
 ## SBND staged pipelines
 

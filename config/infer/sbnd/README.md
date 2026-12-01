@@ -22,7 +22,7 @@ Each top-level configuration file (e.g., `full_chain_co_250901.yaml`) includes t
 
 Features that previously required separate config files (e.g., `*_data_*`) are now handled through:
 
-1. **Modifiers** in the `modifier/` directory that can be applied to any base configuration
+1. **Modifiers** in the `modifier/` directory selected according to the base configuration’s compatibility metadata
 2. **CLI composition** with `--apply-mods` when running inference
 3. **Include statements** that compose functionality from different modules
 
@@ -69,7 +69,7 @@ The modifier supports both data and simulation and can be combined with `data`,
 `data_sim_gain`, or the existing detector variations. It does not move or replace
 their pre-segmentation calibration.
 
-Use SPINE **1.4.0 or later**, which supports both named-list edits and
+Use the default SPINE release recorded in `DEFAULT_SPINE_VERSION`, which supports both named-list edits and
 calibration around deghosting charge rescaling.
 
 ## Configurations for SBND's Generation II MPVMPR

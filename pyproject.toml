@@ -35,7 +35,7 @@ packages = ["src/spine_prod"]
 "DEFAULT_SPINE_VERSION" = "spine_prod/data/DEFAULT_SPINE_VERSION"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/config", "/pipelines", "/templates", "/tests", "/docs", "/examples", "/configure.sh", "/DEFAULT_SPINE_VERSION", "/submit.py", "/requirements*.txt", "/README.md", "/CHANGELOG.md", "/pyproject.toml"]
+include = ["/src", "/config", "/pipelines", "/templates", "/tests", "/docs", "/examples", "/configure.sh", "/DEFAULT_SPINE_VERSION", "/submit.py", "/requirements*.txt", "/README.md", "/QUICKREF.md", "/CHANGELOG.md", "/pyproject.toml"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"

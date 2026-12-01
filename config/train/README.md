@@ -12,19 +12,16 @@ The configurations in this directory are used to:
 
 ## Available Configurations
 
-The currently populated configuration tree is:
+Maintained detector recipes cover `generic`, `2x2`, `nd-lar`, `sbnd`, `icarus`,
+`protodune-sp`, `protodune-hd`, `protodune-vd`, `dune-hd-10kt-1x2x6`, and
+`dune-vd-10kt-1x8x6`. See the [pipeline catalog](../../pipelines/README.md) for
+revision-specific defaults and datasets. ProtoDUNE-HD uses the ProtoDUNE-SP
+recipe defaults and requires user-supplied dataset lists.
 
-- **`generic/`**: YAML benchmark recipes for the generic dataset
-- **`2x2/`**: cached five-stage recipes for supported `240719` and `240819` chains,
-  plus the current `261007` task/augmentation candidate
-- **`nd-lar/`**: cached five-stage recipes for the busy ND-LAr dataset
-- **`dune-hd-10kt-1x2x6/`**: six-stage cached recipes for historical `260202`/`260510` models and the `261022` candidate
-- **`protodune-vd/`**: six-stage cached recipes for the `260118` and `260128` chains
-- **`protodune-sp/`**: staged recipes for the ProtoDUNE-SP `260210` chain,
-  including its separately trained deghosting model
-
-Additional detector-specific trees will be added as their historical recipes
-are reviewed and migrated to this composed configuration structure.
+The HD `261022` and VD `261117` recipes produced the released `261130` inference
+models. Those runs used HD MPV/MPR v3 and VD MPV/MPR v0 respectively, each with a
+50/50 balance of CC-like and NC-like MPV events. Pipeline dates identify reusable
+recipes; deployed checkpoint dates identify trained model releases.
 
 ND-LAr additionally retains standalone `250806` overlay-training recipes.
 Those recipes are intentionally not presented as an aligned stage-cache
@@ -44,7 +41,7 @@ Training configurations typically include:
 - **Augmentation**: Data augmentation strategies
 - **Validation**: Validation datasets and metrics
 
-SPINE v1.0.0 uses a top-level `train` block and an optional sibling
+SPINE uses a top-level `train` block and an optional sibling
 `validation` block. Integrated validation at checkpoint boundaries is
 recommended for new training productions because it records the validation
 metrics with the training process and supports early stopping and stable best
@@ -54,8 +51,7 @@ checkpoints.
 
 Each model directory contains a SPINE-schema training fragment such as
 `base_v1.yaml` and immutable dated runnable bundles such as
-`train_240718.yaml`. The runnable bundle pins the detector model revision with
-the same date under `config/model/`; production submissions must use the dated
+`train_240718.yaml`. The runnable bundle pins the detector model revision under `config/model/`; component revisions may have different dates; production submissions must use the dated
 path rather than a mutable `latest` alias. Each recipe should document the
 setup used to produce its corresponding weights and link those weights to the
 appropriate configuration under `config/infer/`.
@@ -123,9 +119,9 @@ the SBND inference README are documented in
 [`pipelines/README.md`](../../pipelines/README.md#sbnd-staged-pipelines).
 
 ICARUS training bundles cover all 12 deployed average/collection-charge models
-and the additional `co_261106` candidate. Cached training keeps complete East/West
-logical events unsplit to preserve raw-to-cached and graph index domains.
+and the additional `co_261106` candidate. Training, cache production, and evaluation use cryoE-only MC inputs. Cached
+training preserves the same unsplit event domain and raw-to-cached graph indices.
 Candidate-only interaction supervision adds orientation and overlap-aware target
 selection; historical objectives remain pinned. Optional detector reflection and
-lattice modifiers are disabled by default. See `pipelines/README.md` for the
+lattice modifiers are disabled by default. See the [pipeline catalog](../../pipelines/README.md) for the
 staged workflow, datasets, calibration requirements, and starting resource limits.

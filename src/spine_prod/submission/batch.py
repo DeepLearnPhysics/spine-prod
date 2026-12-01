@@ -273,7 +273,7 @@ class BatchRunner(SubmissionComponent):
             Enable PyTorch CUDA expandable memory segments before SPINE starts,
             by default False.
         apply_mods : List[str], optional
-            List of modifiers to apply (e.g., ['data', 'flash']), by default None
+            List of modifiers to apply (e.g., ['data', 'lite']), by default None
         dry_run : bool, optional
             Show what would be submitted without submitting, by default False
         preload : bool, optional
@@ -281,7 +281,7 @@ class BatchRunner(SubmissionComponent):
         set_overrides : List[str], optional
             SPINE config overrides in KEY=VALUE form, passed as ``--set``.
         world_size : int, optional
-            Number of local SPINE processes/devices.
+            Total SPINE process count across all allocated nodes; must match the GPU allocation.
         batch_size : int, optional
             Global SPINE data-loader batch size.
         minibatch_size : int, optional

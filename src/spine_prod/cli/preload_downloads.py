@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI wrapper for preloading SPINE !download assets."""
+"""Preload SPINE !download assets."""
 
 import argparse
 import sys

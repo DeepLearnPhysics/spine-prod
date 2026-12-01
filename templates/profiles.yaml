@@ -108,10 +108,7 @@ profiles:
 
   ##### NERSC Resource Profiles #####
   # NERSC Perlmutter GPU (shared node, 40GB standard variant)
-  # 1536 nodes with 4x A100 40GB GPUs (majority of GPU nodes)
-  # -> 32 CPUs per GPU (16 physical cores), 128 GB RAM per GPU
-  # -> 4 GB per CPU
-  # Use this for standard jobs - better availability and queue times
+  # The following values are allocation requests, not hardware inventory.
   nersc_gpu:
     multi_node_profile: nersc_gpu_full
     allocation_role: single_gpu
@@ -127,7 +124,6 @@ profiles:
     description: "GPU processing on NERSC Perlmutter (shared node, 40GB A100)"
 
   # NERSC Perlmutter GPU (shared node, 80GB high-memory variant)
-  # 256 nodes with 4x A100 80GB GPUs (less available, longer queues)
   # Use only when you specifically need >40GB GPU memory
   nersc_gpu_80gb:
     multi_node_profile: nersc_gpu_full_80gb

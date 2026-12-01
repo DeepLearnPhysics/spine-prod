@@ -16,6 +16,7 @@ Each subdirectory contains detector-specific configurations:
 
 - **`2x2/`**: 2x2 demonstrator detector configurations
 - **`dune-hd-10kt-1x2x6/`**: DUNE-HD 10 kt module 1x2x6 configurations
+- **`dune-vd-10kt-1x8x6/`**: DUNE-VD 10 kt production model trained on MPV/MPR v0
 - **`generic/`**: Generic detector configurations for testing and development
 - **`icarus/`**: ICARUS detector configurations
 - **`nd-lar/`**: DUNE Near Detector Liquid Argon (ND-LAr) configurations
@@ -25,11 +26,11 @@ Each subdirectory contains detector-specific configurations:
 
 ## Configuration Structure
 
-All detector directories follow a modular structure:
+Detector configurations use these component directories where applicable:
 
 - **`base/`**: Detector geometry and base builder configurations
 - **`io/`**: Input/output schemas and dataset definitions
-- **`model/`**: Model architectures and trained weights paths
+- **`model/`**: Deployed weights and references to canonical definitions under `config/model/`
 - **`modifier/`**: Configuration modifiers (e.g., data-only mode)
 - **`post/`**: Post-processing including flash matching and analysis tools
 - **`legacy/`**: Archived configurations for backward compatibility

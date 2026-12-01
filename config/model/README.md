@@ -18,9 +18,8 @@ For example:
 include: model/generic/graph_spice/model_240805.yaml
 ```
 
-Imports are rooted at `config/` through `SPINE_CONFIG_PATH`. Source
-`configure.sh` before loading or submitting configurations so that SPINE can
-resolve these paths.
+Imports are rooted at `config/` through `SPINE_CONFIG_PATH`. `sprod` configures this path for jobs. For direct SPINE use, source
+`"$(sprod paths)/configure.sh"` first.
 
 Common structures are not mutable aliases. An incompatible SPINE model-schema
 change creates a new common version rather than changing `base_v1.yaml` in
@@ -90,12 +89,18 @@ selection, and its existing orientation head receives explicit supervision.
 Standalone and full-chain interaction objectives remain separate. This
 candidate has no released inference checkpoint.
 
-DUNE-HD `dune-hd-10kt-1x2x6/` provides the `261022` training candidate with
+DUNE-HD `dune-hd-10kt-1x2x6/` provides the `261022` training recipe with
 six PID classes and the released FD-HD network architectures. It corrects
 collection calibration upstream to `1 / 0.005045` electrons/ADC and uses
 IoU-filtered interaction PID/primary supervision plus orientation targets.
-Its candidate post-processing removes the historical compensating gain;
-released inference bundles and latest selection are unchanged.
+Its post-processing removes the historical compensating gain. The released
+`261130` inference bundle selects this recipe and the checkpoint trained on
+HD MPV/MPR v3; earlier dated inference bundles remain unchanged.
+
+DUNE-VD `dune-vd-10kt-1x8x6/` derives its `261117` recipe from HD, with
+VD geometry and collection gain `1 / 0.005292` electrons/ADC. Its released
+`261130` inference model was trained on VD MPV/MPR v0. Both FD productions
+use a 50/50 balance of CC-like and NC-like MPV events.
 
 Historical FD-HD `260202` and `260510` compositions preserve the released
 networks, objectives, and calibration. The `260626` pipeline reuses `260510`
@@ -122,7 +127,8 @@ classes. Historical inference wrappers retain their checkpoint URLs and hashes.
 The August 2024 collection-only deghosting input is owned by its dated IO bundle.
 
 The additional ICARUS `co_261106` candidate retains the May 2026 networks and
-run-dependent calibration databases. It adds group-IoU-filtered PID/primary
+dedicated MPV/MPR v05 training gain/lifetime databases, fixed drift velocity,
+and public transparency corrections at run 9435. It adds group-IoU-filtered PID/primary
 supervision, closest-primary selection, and an explicit orientation objective.
 Released ICARUS models have an orientation head but no orientation loss; that
 historical distinction is preserved. Standalone cached-graph losses remain

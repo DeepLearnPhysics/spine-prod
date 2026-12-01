@@ -1,8 +1,9 @@
 # Staged training of every learned component used by the DUNE-VD 10 kt module 1x8x6 261117
 # training candidate. Supply its destination with CLI --workspace.
 # With --site, training time becomes the total budget across bounded allocations.
-# NERSC also requires --continuation-dir on Scratch. Other sites need periodic
-# controller advancement (see docs/training-continuation.md).
+# NERSC requires --continuation-dir on Scratch. NERSC and S3DF register
+# automatic controllers; Polaris needs external periodic advancement.
+# See docs/training-continuation.md.
 # Each split owns one sharded cache repository; stages publish immutable shards.
 
 workspace: null

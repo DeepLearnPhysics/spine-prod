@@ -1,7 +1,5 @@
 # Summary of 2x2 full chain configurations and their characteristics
 
-**NOTE: These configurations have been refactored to YAML format using modular includes. See the "Configuration Structure" section below for details.**
-
 The configurations below have been trained on 2x2 MPV/MPR datasets. This summary is divided by training/validation dataset.
 
 ## Configuration Structure
@@ -95,8 +93,8 @@ Known issue(s):
 
 Both supported inference releases have matching pipelines under `pipelines/2x2/`.
 Their five standalone models preserve the deployed architectures and objectives;
-the files in `2x2_config_examples/` inform training resource defaults only. See
-`pipelines/README.md` for dataset splits, training resource settings, and launch usage.
+resource defaults are recorded in their pipeline YAML. See
+[the pipeline catalog](../../../pipelines/README.md) for dataset splits, training resource settings, and launch usage.
 
 Released 2x2 inference models are `240719` and `240819`.
 `infer/2x2/latest` selects the published `240819` model and checkpoint.

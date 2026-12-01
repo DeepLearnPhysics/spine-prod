@@ -9,7 +9,7 @@ Usage:
     sprod --config infer/icarus/latest --source-list file_list.txt
     sprod --config convert/icarus --source simulation.root
     sprod --config infer/icarus/latest --apply-mods data --source data/*.root --profile s3df_ampere
-    sprod --pipeline pipelines/icarus_production.yaml --workspace /path/to/run
+    sprod --pipeline pipelines/icarus/full_chain_co_261106.yaml --workspace /path/to/run
     sprod --config ... --source ... --central-dir
 """
 
@@ -102,7 +102,7 @@ Examples:
   %(prog)s --config /path/to/uresnet_validation.yaml --stage validation --run-dir /path/to/experiments/uresnet/default
 
     # Pipeline mode
-  %(prog)s --pipeline pipelines/icarus_production.yaml --workspace /path/to/run
+  %(prog)s --pipeline pipelines/icarus/full_chain_co_261106.yaml --workspace /path/to/run
 
   # Gracefully checkpoint and complete a running training job
   %(prog)s --graceful-stop 12345678
@@ -166,7 +166,7 @@ Examples:
         "--apply-mods",
         "-m",
         nargs="+",
-        help='Apply modifier configs (e.g., "data flash" to compose with data and flash modifiers)',
+        help='Apply modifier configs (e.g., "data lite" to compose with data and lite modifiers)',
     )
     parser.add_argument(
         "--set",

@@ -1,7 +1,5 @@
 # Summary of ProtoDUNE-VD full chain configurations and their characteristics
 
-**NOTE: These configurations use a modular YAML include system. See the "Configuration Structure" section below for details.**
-
 The configurations below are for ProtoDUNE-VD datasets. This summary is divided by training/validation dataset and configuration version.
 
 ## Configuration Structure
@@ -40,7 +38,7 @@ Located in `modifier/` subdirectories:
 - **`lite/mod_lite_260118.yaml`**: Lite mode (reduced output)
 
 ### Legacy Configs
-No legacy configs are present in this directory. Add legacy YAML configs to a `legacy/` subdirectory if needed for backward compatibility.
+No archived legacy configurations are present in this directory.
 
 ## Configurations for MPV/MPR v00
 
@@ -89,7 +87,7 @@ Both released configurations have matching pipelines under `pipelines/protodune-
 They train learned deghosting and the five downstream components, export one
 checkpoint, and evaluate it with the corresponding released post-processing.
 The deployed inference models and checkpoints retain their original behavior.
-See `pipelines/README.md` for resource settings and launch usage.
+See [the pipeline catalog](../../../pipelines/README.md) for resource settings and launch usage.
 
 The `post/candidate/post_261014.yaml` block uses charge calibrated upstream and
 applies no additional gain. The `261014` training evaluator uses this block;

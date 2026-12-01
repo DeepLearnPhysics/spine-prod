@@ -1,7 +1,5 @@
 # Summary of ProtoDUNE-SP full chain configurations and their characteristics
 
-**NOTE: These configurations use a modular YAML include system. See the "Configuration Structure" section below for details.**
-
 The configurations below are for ProtoDUNE-SP datasets. This summary is divided by training/validation dataset and configuration version.
 
 ## Configuration Structure
@@ -41,7 +39,7 @@ Located in `modifier/` subdirectories:
 - **`lite/mod_lite_260210.yaml`**: Lite mode (reduced output)
 
 ### Legacy Configs
-No legacy configs are present in this directory. Add legacy YAML configs to a `legacy/` subdirectory if needed for backward compatibility.
+No archived legacy configurations are present in this directory.
 
 ## Configurations for MPV/MPR v00
 

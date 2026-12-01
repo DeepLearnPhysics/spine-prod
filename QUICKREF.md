@@ -1,215 +1,90 @@
 # SPINE Production Quick Reference
 
-## Runtime
+Install from a checkout with `python3 -m pip install -e .` using Python 3.10–3.13.
+See [runtime setup](docs/runtime.md) for containers and site environments.
+The default SPINE release is recorded in [DEFAULT_SPINE_VERSION](DEFAULT_SPINE_VERSION).
+Use the default for production; the executable guard checks a baseline of 1.4.4,
+and continuation additionally requires capability 2.
 
-Production jobs run inside a tagged SPINE container. The default release is
-recorded in `DEFAULT_SPINE_VERSION`; `configure.sh` exports
-`SPINE_CONTAINER_VERSION` from that value and derives the registry tag and
-default S3DF `.sif` path. The container provides SPINE, OpT0Finder, and runtime
-dependencies; batch jobs invoke the `spine` executable from inside the
-container. The current default is SPINE v1.4.0; maintained configurations
-require SPINE v1.4.0 or later.
+## Submit and inspect
 
-Maintained configurations use canonical `provider` selectors and ordered module
-pipelines from SPINE 1.4.0. Legacy archived configurations are not migrated.
-
-## Common Commands
-
-### Basic Submission
 ```bash
-# Single file
-sprod --config infer/icarus/latest --source data.root
-
-# Multiple files (glob)
-sprod --config infer/icarus/latest --source data/*.root
-
-# From file list (recommended)
-sprod --config infer/icarus/latest --source-list files.txt
+sprod --config infer/icarus/full_chain_co_260501.yaml \
+  --source-list files.txt --cvmfs --dry-run
+sprod --config infer/sbnd/latest --source data.root
+sprod --config infer/2x2/full_chain_240819.yaml --source data.root
+sprod --config infer/nd-lar/full_chain_250806.yaml --source data.root
+sprod --list-mods infer/icarus/full_chain_co_260501.yaml
+sprod --config infer/icarus/latest --source data.root --apply-mods data lite --cvmfs
 ```
 
-### Modifiers
+A dry run writes metadata and scripts; it does not contact the scheduler.
+Use a fresh workspace for the actual pipeline submission. Use dated configurations
+for reproducibility; inference `latest` composes current component revisions.
+ICARUS data jobs also need the private trigger file described in the
+[detector guide](config/infer/icarus/README.md#data-calibration-and-private-inputs).
+
+## Split files and select resources
+
 ```bash
-# Apply data modifier
-sprod --config infer/icarus/latest --source data.root --apply-mods data
+# Evenly distribute files among up to 50 tasks (fewer if there are fewer files)
+sprod --config infer/generic/latest --source-list files.txt --ntasks 50
 
-# Multiple modifiers
-sprod --config infer/icarus/latest --source data.root --apply-mods data lite
+# Five files per task, at most four array tasks running concurrently
+sprod --config infer/generic/latest --source-list files.txt --files-per-task 5 --ntasks 4
 
-# Pin specific modifier version
-sprod --config infer/icarus/latest --source data.root --apply-mods data:240719 lite
-
-# List available modifiers for a config
-sprod --list-mods infer/icarus/icarus_full_chain_co_250625.yaml
+sprod --config infer/generic/latest --source data.root --profile s3df_ampere
+sprod --config infer/generic/latest --source data.root --profile nersc_gpu --account PROJECT
+sprod --config infer/generic/latest --source data.root --profile anl_polaris_debug --account PROJECT::SUBALLOCATION
 ```
 
-Full-chain modifiers address entries by their unique stage names. Keep the base
-configuration before modifiers in an include list; a later replacement of the
-whole stage list discards earlier edits. For an SBND pre-deghosting charge factor,
-see [the modifier example](config/infer/sbnd/README.md#pre-deghosting-charge-scale).
+`--mem-per-cpu` changes host RAM, not GPU memory. For CUDA out-of-memory failures,
+reduce `--minibatch-size` or choose a profile with sufficient GPU memory.
+Profile values and allocation limits are defined in [templates/profiles.yaml](templates/profiles.yaml).
 
-Post-processing, analysis, augmentation, and most model calibration use ordered
-`stages` lists. Use `stages~` for named edits, preserving the target descriptor’s
-inline or nested `config` form. See [the 1.4 migration notes](MIGRATION_1_4.md)
-for modifier version boundaries and the calibration composition exceptions.
+## Train and control a campaign
 
-### Profiles
 ```bash
-# Auto-detect (default)
-sprod --config infer/icarus/latest --source data.root
-
-# High-performance A100
-sprod --config infer/icarus/latest --source data.root --profile s3df_ampere
-
-# Cheaper RTX 2080 Ti
-sprod --config infer/icarus/latest --source data.root --profile s3df_turing
-
-# CPU only
-sprod --config infer/icarus/latest --source data.root --profile s3df_milano
-
-# ANL/Polaris debug queue
-sprod --config infer/icarus/latest --source data.root --profile anl_polaris_debug
-
-# Preload model weights before submitting
-sprod --config infer/2x2/full_chain_240819.yaml --source data.root --profile anl_polaris_debug --preload
-
-# Preload only for external production pipelines
-sprod preload infer/2x2/full_chain_240819.yaml
-```
-
-### Job Control
-```bash
-# Split the file list across 50 tasks as evenly as possible
-sprod --config infer/icarus/latest --source data/*.root --ntasks 50
-
-# Multiple files per task
-sprod --config infer/icarus/latest --source data/*.root --files-per-task 5
-
-# Start a persistent training run with independent train/validation inputs
 sprod --config train/generic/uresnet/train_240718.yaml \
-  --stage train --run-dir /path/to/experiments/uresnet/default \
+  --stage train --run-dir /shared/train/uresnet \
   --source-list train.txt --val-source-list validation.txt
 
-# Resume from the latest numeric checkpoint
 sprod --config train/generic/uresnet/train_240718.yaml \
-  --stage train --run-dir /path/to/experiments/uresnet/default --resume
+  --stage train --run-dir /shared/train/uresnet --resume
 
-# Resume verifies the SPINE checkpoint checksum sidecar when present; legacy checkpoints
-# without sidecars remain supported.
+sprod --pipeline dune-vd-10kt-1x8x6/full_chain_261117.yaml \
+  --workspace /shared/run --site nersc --account PROJECT \
+  --continuation-dir "$SCRATCH/run-state" \
+  --source-list train.txt --val-source-list validation.txt
 
-# Validate only checkpoints without complete validation logs
-sprod --config /path/to/uresnet_validation.yaml \
-  --stage validation --run-dir /path/to/experiments/uresnet/default
-
-# Custom time limit
-sprod --config infer/icarus/latest --source data.root --time 2:00:00
-
-# Dry run (test without submitting)
-sprod --config infer/icarus/latest --source data.root --dry-run
-
-# Override SPINE config values
-sprod --config infer/generic/latest --source data.root --batch-size 1
-
-# Force container-backed interactive mode
-sprod -I --interactive-runtime container --config infer/generic/latest --source data.root --world-size 0
-
-# Expose CVMFS inside the container
-sprod --config infer/icarus/latest --source data.root --cvmfs
-
-# Reduce CUDA allocator fragmentation (opt in)
-sprod --config train/generic/uresnet/train_240718.yaml \
-  --stage train --run-dir /path/to/run --expandable-segments
+sprod continue status "$MANIFEST"
+sprod continue retry "$MANIFEST" --stage train_grappa_shower
+sprod continue advance "$MANIFEST"
+sprod update "$MANIFEST" --workspace /shared/run --min-time 01:00:00
+sprod stop JOB_ID --scheduler slurm
 ```
 
-### Pipeline Mode
-```bash
-sprod --pipeline pipelines/my_pipeline.yaml
-```
+`sprod update` previews changes unless `--apply` is supplied. It changes future
+requests, not jobs already submitted. `sprod stop` requests successful training
+completion; an allocation pause instead resumes the same stage. See
+[continuation and recovery](docs/training-continuation.md).
 
-## Monitoring
+## Logs and artifacts
 
 ```bash
-# Job status
-squeue -u $USER
-
-# Job details
-scontrol show job JOB_ID
-
-# Cancel job
-scancel JOB_ID
-
-# View logs
-tail -f runs/*/scheduler/chunk_*/logs/*.out
-
-# Resource usage
-seff JOB_ID
+squeue -u "$USER"                         # Slurm
+qstat -u "$USER"                          # PBS
+tail -f RUN_DIR/latest/stdout.log          # Scalar job
+ls RUN_DIR/latest/*.out                   # Array scheduler logs
+sprod logs user@cluster:/shared/run/ ./diagnostics/
+sprod preload infer/2x2/full_chain_240819.yaml
+sprod paths
 ```
 
-## Profiles Quick Reference
+Scalar runs expose `stdout.log` and `stderr.log` links at their root. Attempts live
+under `RUN_DIR/attempts/TIMESTAMP/`; current metadata is
+`RUN_DIR/latest/job_metadata.json`. Training checkpoints live in `RUN_DIR/weights/`.
+Pipeline workspaces also expose `logs/STAGE` links to the latest attempts.
 
-| Profile | GPU Type | Use When |
-|---------|----------|----------|
-| `s3df_ampere` | A100 (40GB) | High-performance GPU processing (default) |
-| `s3df_turing` | RTX 2080 Ti (11GB) | Cheaper GPU inference |
-| `s3df_milano` | None | CPU-only analysis |
-| `s3df_roma` | None | CPU-only analysis |
-| `anl_polaris_debug` | A100 | Polaris debug queue |
-| `anl_polaris_capacity` | A100 | Polaris capacity queue |
-
-## Common Configs
-
-### ICARUS
-```bash
-# Latest MC
-infer/icarus/latest.cfg
-
-# Latest composite (dynamic)
-sprod --config infer/icarus/latest --source data.root
-
-# Specific version
-sprod --config infer/icarus/icarus_full_chain_co_250625.yaml --source data.root
-
-# With modifiers
-sprod --config infer/icarus/latest --source data.root --apply-mods data lite
-```
-
-### Other Detectors
-```bash
-# SBND
-sprod --config infer/sbnd/sbnd_full_chain_240918.cfg --source data.root
-
-# 2x2
-sprod --config infer/2x2/2x2_full_chain_240819.cfg --source data.root
-
-# ND-LAR
-sprod --config infer/nd-lar/nd-lar_full_chain_ovl_250806.cfg --source data.root
-```
-
-| Problem | Solution |
-|---------|----------|
-| Dependencies | `pip install -r requirements.txt` |
-| Out of memory | Use `--profile s3df_ampere` or `--mem-per-cpu 16g` |
-| Job timeout | Use `--time 4:00:00` |
-| Unknown modifier | Use `--list-mods CONFIG` to see available modifier |
-| Out of memory | Use `--profile s3df_ampere` or `--mem-per-cpu 16g` |
-| Job timeout | Use `--time 4:00:00` |
-| Need more info | Check `runs/*/job_metadata.json` |
-
-## Inference Run Structure
-
-```
-runs/TIMESTAMP_JOBNAME/
-├── job_metadata.json
-├── scheduler/chunk_*/
-│   ├── submit.sbatch
-│   └── logs/
-└── tasks/chunk_*/task_*/
-    ├── inputs.txt
-    ├── logs/
-    └── output/
-```
-
-## Full Help
-
-```bash
-sprod --help
-```
+For all submission options use `sprod submit --help`; other commands accept
+`--help` too. See the [full guides](README.md#guides) for details.

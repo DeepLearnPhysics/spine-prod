@@ -46,7 +46,7 @@ class InteractiveRunner(SubmissionComponent):
         spine_path: str | None = None,
         weight_path: str | None = None,
     ) -> int:
-        """Run SPINE processing interactively (no SLURM submission).
+        """Run SPINE processing interactively (no scheduler submission).
 
         This mode performs all config composition and file preparation like
         submit_job(), but executes the SPINE command directly in the current

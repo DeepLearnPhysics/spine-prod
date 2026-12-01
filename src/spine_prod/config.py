@@ -20,7 +20,7 @@ class ConfigManager:
         Parameters
         ----------
         basedir : Path
-            Base directory of spine-prod
+            Resource root containing config/ and templates/ (checkout or package data)
         """
         self.basedir = basedir
         self.profiles = self._load_profiles()
@@ -168,7 +168,7 @@ class ConfigManager:
         """Resolve a configuration using the standard SPINE search roots.
 
         Relative paths are checked from the current working directory, the
-        spine-prod repository root, its ``config`` directory, and each entry
+        spine-prod resource root, its ``config`` directory, and each entry
         in ``SPINE_CONFIG_PATH``. This makes repository-relative forms such as
         ``config/train/generic/uresnet/train_240718.yaml`` and SPINE-style
         forms such as ``train/generic/uresnet/train_240718.yaml`` equivalent.

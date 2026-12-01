@@ -1,8 +1,6 @@
 
 # Summary of Generic full chain configurations and their characteristics
 
-**NOTE: These configurations have been refactored to YAML format using modular includes. See the "Configuration Structure" section below for details.**
-
 The configurations below have been trained on generic datasets (no detector simulation). This summary is divided by training/validation dataset.
 
 ## Configuration Structure

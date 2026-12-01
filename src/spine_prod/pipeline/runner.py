@@ -39,13 +39,15 @@ class PipelineRunner(SubmissionComponent):
         """Submit an ordered multi-stage production pipeline.
 
         The complete document is validated before the first scheduler call.
-        Stages receive ``afterok`` dependencies on declared predecessors, while
-        cleanup jobs wait for direct consumers of the artifacts they remove.
+        Ordinary submissions use ``afterok`` dependencies on declared predecessors.
+        Continuation pipelines instead use durable logical completion gates;
+        independent ready stages can run concurrently. Cleanup waits for direct
+        consumers of the artifacts it removes.
 
         Parameters
         ----------
         pipeline_path : str
-            Path to the pipeline YAML document.
+            Pipeline YAML path, or a path relative to the bundled pipelines directory.
         dry_run : bool, optional
             Render submissions without contacting the scheduler.
         preload : bool, optional
