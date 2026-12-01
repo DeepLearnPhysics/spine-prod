@@ -228,7 +228,9 @@ It can be combined with `--cache-ntasks`, or used alone without changing groupin
 New pipelines mapped with `--site nersc` default to this target; other sites keep
 the pipeline's cache task counts. The target is configured by the site's
 `cache_ntasks` setting. NERSC also defaults cache jobs to a fixed one-hour request
-(`cache_time`), a provisional budget pending measured runtimes. Explicit launch
+(`cache_time`), with measured detector overrides (`cache_time_by_detector`) of
+30 minutes for DUNE-VD 1x8x6 and 45 minutes for DUNE-HD 1x2x6. Detector names
+match complete components of the stage config path. Explicit launch
 walltime overrides take precedence. Explicit `files_per_task` policies retain their
 existing grouping and walltime semantics. These defaults apply to cache producers,
 not training, filtering, evaluation, or reporting.

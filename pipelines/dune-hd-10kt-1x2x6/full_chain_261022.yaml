@@ -36,6 +36,7 @@ defaults:
 stages:
   # Measure raw product sizes once per source, reusing compatible scan records.
   - name: scan_${split.name}_filter
+    time: "00:30:00"
     for_each:
       collection: splits
       as: split
@@ -51,6 +52,7 @@ stages:
 
   # Build file-aware manifests accepting events with fewer than 500k points.
   - name: build_${split.name}_filter
+    time: "00:10:00"
     for_each:
       collection: splits
       as: split
@@ -243,6 +245,7 @@ stages:
 
   # Train interaction aggregation and particle classifiers from cached graphs.
   - name: train_grappa_inter
+    minibatch_size: 256 # Per GPU; cached particle graphs have ample memory headroom.
     time: "08:00:00"
     depends_on: [cache_train_particle_graphs, cache_validation_particle_graphs]
     config: train/dune-hd-10kt-1x2x6/grappa_inter/train_from_particle_cache_261022.yaml

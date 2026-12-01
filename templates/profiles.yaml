@@ -423,6 +423,10 @@ sites:
     queue_field: qos
     cache_ntasks: 100
     cache_time: "01:00:00"
+    # Per-file cache timings measured in the completed DUNE campaigns.
+    cache_time_by_detector:
+      dune-vd-10kt-1x8x6: "00:30:00"
+      dune-hd-10kt-1x2x6: "00:45:00"
     # Starting scheduling policy, not an empirically established optimum.
     # Slurm may grant 1..24h; shorter stage ceilings bound these defaults.
     continuation_defaults:

@@ -116,7 +116,7 @@ def test_source_overrides_and_checkpoint_flow():
     for split, path in (("train", "/vd/train.txt"), ("validation", "/vd/test.txt")):
         scan = stages[f"scan_{split}_filter"]
         assert scan["source_list"] == path
-        assert scan["time"] == "02:00:00"
+        assert scan["time"] == "00:30:00"
         assert stages[f"cache_{split}_deghosting"]["source_list"] == path
         for suffix in ("segmentation", "fragment_graphs", "particle_graphs"):
             assert (
