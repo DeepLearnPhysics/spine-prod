@@ -669,3 +669,26 @@ def test_config_family_without_config_directory(manager, config_request, expecte
     """Recognized families and the inference fallback work before config setup."""
     assert not (manager.basedir / "config").exists()
     assert manager.detect_config_family(config_request) == expected
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_latest_prefers_canonical_io_at_equal_revision(
+    manager, tmp_path, monkeypatch, reverse
+):
+    io_dir = tmp_path / "config" / "infer" / "icarus" / "io"
+    io_dir.mkdir(parents=True)
+    canonical = io_dir / "io_240812.yaml"
+    variant = io_dir / "io_co_240812.yaml"
+    canonical.touch()
+    variant.touch()
+    original = Path.glob
+
+    def ordered_glob(path, pattern):
+        if path == io_dir:
+            return iter([variant, canonical] if reverse else [canonical, variant])
+        return original(path, pattern)
+
+    monkeypatch.setattr(Path, "glob", ordered_glob)
+    result = Path(manager.create_latest_config("icarus", tmp_path)).read_text()
+    assert "infer/icarus/io/io_240812.yaml" in result
+    assert "io_co_240812.yaml" not in result

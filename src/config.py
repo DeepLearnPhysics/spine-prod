@@ -676,10 +676,16 @@ class ConfigManager:
             ]
 
             if yaml_files:
-                # Sort by version and take the latest
-                latest = sorted(
-                    yaml_files, key=lambda p: self.extract_version(p) or ""
-                )[-1]
+                # Prefer the canonical component over named variants at the
+                # same revision; filesystem enumeration order is not stable.
+                latest = max(
+                    yaml_files,
+                    key=lambda p: (
+                        self.extract_version(p) or "",
+                        p.stem == f"{component}_{self.extract_version(p)}",
+                        p.name,
+                    ),
+                )
                 latest_components[component] = latest
                 version = self.extract_version(latest)
                 version_str = version or latest.stem
