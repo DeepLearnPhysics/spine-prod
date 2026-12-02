@@ -1,0 +1,17 @@
+__meta__:
+  kind: bundle
+  version: "261125"
+  date: "2026-11-25"
+  training_set: "MPV/MPR v02"
+  training_recipe: "260924"
+  description: ND-LAr full-chain weights from the 260924 staged training pipeline
+  compatible_with:
+    base: ">=240819"
+    io: ">=240819"
+
+include: model/nd-lar/full_chain/model_260924.yaml
+
+override:
+  model.weight_path: !download
+    url: https://s3df.slac.stanford.edu/data/neutrino/spine/weights/nd-lar/nd-lar_snapshot_261125.ckpt
+    hash: 31a17e74ea37051d2f3ed24d3605302f84eb0ddb3172c77616c2b0e68ec81d97

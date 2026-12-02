@@ -1,0 +1,13 @@
+__meta__:
+  kind: bundle
+  version: "261125"
+  date: "2026-11-25"
+  training_set: "MPV/MPR v02"
+  training_recipe: "260924"
+  description: ND-LAr production full chain trained on MPV/MPR v02
+
+include:
+  - base/base_240819.yaml
+  - io/io_240819.yaml
+  - model/model_261125.yaml
+  - post/post_240819.yaml
