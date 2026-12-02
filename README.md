@@ -20,16 +20,27 @@ python -m pip install spine-prod
 sprod --help
 ```
 
+After setup, each new submission shell only needs activation and your `sprod`
+command (load the same site Python module first, if required):
+
+```bash
+source /shared/path/to/spine-prod-env/bin/activate
+sprod --help
+```
+
+Reuse this environment; there is no need to reinstall or source `configure.sh`
+for ordinary submissions.
+
 **Release setup is being prepared:** until the first PyPI upload, install the
 reviewed checkout with `python -m pip install /path/to/spine-prod`. Developers
 can use `python -m pip install -e .` for an editable checkout. Regular installs
 bundle configurations, pipelines, templates, and runtime defaults.
 `python -m spine_prod` is equivalent to `sprod`.
 
-See the [documentation home](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/index.md) and
-[site installation guide](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/installation.md). The intended hosted site is
-[Read the Docs](https://spine-prod.readthedocs.io/); its one-time project setup
-is described in the [release guide](https://github.com/DeepLearnPhysics/spine-prod/blob/main/docs/releasing.md).
+See the [documentation home](https://spine-prod.readthedocs.io/latest/) and
+[site installation guide](https://spine-prod.readthedocs.io/latest/installation.html).
+Maintainer publishing and hosting setup is described in the
+[release guide](https://spine-prod.readthedocs.io/latest/releasing.html).
 
 Submission uses the configured SPINE container; installing the full SPINE GPU
 stack on the login node is unnecessary. Preloading assets and development tests
