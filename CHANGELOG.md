@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- ND-LAr 261125 production inference configuration with checksummed MPV/MPR v02
+  weights trained using the 260924 staged pipeline.
+
 ## [1.0.0] - 2026-12-02
 
 ### Added

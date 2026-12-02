@@ -13,6 +13,7 @@ All ND-LAr configs now use a **hierarchical YAML include system** with composabl
 - **`full_chain_250806.yaml`**: August 2025 trained on overlays
 - **`full_chain_260310.yaml`**: March 2026 with MPV/MPR v01 weights
 - **`full_chain_260409.yaml`**: April 2026 with longer-trained MPV/MPR v01 weights
+- **`full_chain_261125.yaml`**: November 2026 production weights trained on MPV/MPR v02
 
 ### Component Structure
 Each main config includes modular YAML files:
@@ -33,6 +34,7 @@ Each main config includes modular YAML files:
 - **`model/model_250806.yaml`**: August 6 2025 ND-LAr weights (v0, overlay training)
 - **`model/model_260310.yaml`**: March 10 2026 ND-LAr weights (v1)
 - **`model/model_260409.yaml`**: April 9 2026 ND-LAr weights (v1, longer training)
+- **`model/model_261125.yaml`**: November 25 2026 ND-LAr weights (v02, recipe 260924)
 - **`../../model/nd-lar/`**: Canonical dated model compositions shared with
   training, caching, and evaluation
 
@@ -60,6 +62,42 @@ sprod --config infer/nd-lar/latest --apply-mods joint \
 
 ### Legacy Configs
 Old legacy top-level configs moved to `legacy/` directory for backward compatibility
+
+
+## Configurations for MPV/MPR v02
+
+### November 25th 2026
+
+Use `infer/nd-lar/full_chain_261125.yaml` for the production model trained with
+`pipelines/nd-lar/full_chain_260924.yaml`. The release date follows the checkpoint,
+while the training recipe retains its original revision.
+
+MPV/MPR v02 comes from production **`SPINE_train_ND_2610`**, the first
+production to include an implementation of far-field effects. Some tuning
+details still need to be addressed, so this model inherits those simulation
+limitations. A future production configuration is planned with weights trained
+on MPV/MPR v3, which addresses those tuning issues; that model is not yet
+included here.
+
+Training used these dataset-list overrides:
+
+- Training: `/sdf/data/neutrino/ndlar/sim/mpvmpr_v02/train_file_list.txt`
+- Validation: `/sdf/data/neutrino/ndlar/sim/mpvmpr_v02/test_file_list.txt`
+
+The model uses the canonical 260924 composition, including overlap-aware
+interaction supervision, with the pipeline's existing geometry, IO, calibration,
+and post-processing. The public `nd-lar_snapshot_261125.ckpt` download is pinned
+by SHA-256. These dataset paths document training provenance; inference does not
+require access to them.
+
+```bash
+sprod --config infer/nd-lar/full_chain_261125.yaml \
+  --source-list files.txt --dry-run
+```
+
+For MPV/MPR inputs, add `--apply-mods mpvmpr` to interpret generator truth
+without neutrino objects. For detector data, use `--apply-mods data` instead.
+As with the earlier ND-LAr production chains, flash matching is not configured.
 
 
 ## Configurations for MPV/MPR v01
