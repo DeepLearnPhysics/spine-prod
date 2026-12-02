@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import audit, controller, service
-from src.continuation.state import atomic_json, manifest_path, read
+from spine_prod.continuation import audit, controller, service
+from spine_prod.continuation.state import atomic_json, manifest_path, read
 
 from . import test_service
 from .helpers import allocation

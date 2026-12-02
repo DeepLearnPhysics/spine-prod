@@ -61,3 +61,7 @@ output_*/
 
 # Downloaded multi-node development runs (keep outside version control).
 /multinode-smoke-*/
+
+# Sphinx output
+docs/_build/
+docs/_generated/

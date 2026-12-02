@@ -4,7 +4,7 @@ import shlex
 
 import pytest
 
-from src.submission.arguments import SpineCLI
+from spine_prod.submission.arguments import SpineCLI
 
 
 @pytest.mark.parametrize("validation", [False, True])

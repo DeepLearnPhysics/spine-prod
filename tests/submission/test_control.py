@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.client import PBSClient, SlurmClient
+from spine_prod.client import PBSClient, SlurmClient
 
 
 def test_graceful_stop_uses_explicit_scheduler(mock_submitter):
@@ -41,7 +41,7 @@ def test_scheduler_resolution_detects_one_available_command(mock_submitter):
     """Automatic selection should work when exactly one scheduler is present."""
     with (
         patch(
-            "src.control.shutil.which",
+            "spine_prod.control.shutil.which",
             side_effect=lambda command: (
                 "/bin/scancel" if command == "scancel" else None
             ),
@@ -65,7 +65,7 @@ def test_scheduler_resolution_rejects_ambiguous_environment(
 ):
     """Missing or ambiguous scheduler commands require explicit selection."""
     with patch(
-        "src.control.shutil.which",
+        "spine_prod.control.shutil.which",
         side_effect=lambda command: f"/bin/{command}" if command in available else None,
     ):
         with pytest.raises(RuntimeError, match=message):

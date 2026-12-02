@@ -7,7 +7,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from src.submitter import Submitter
+from spine_prod.submitter import Submitter
 
 
 class TestModifierDiscovery:

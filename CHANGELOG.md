@@ -7,13 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- ICARUS training MC contains only cryoE. Apply single-cryostat inputs to raw
-  training, cache generation and held-out evaluation across all 13 pipeline
-  revisions; use cryoE-only scan/filter bundles. Preserve historical feature
-  order, model/loss settings and full-detector inference configurations.
-
 ### Added
+- PyPI wheel and source distributions with Trusted Publishing, an MIT license,
+  and Read the Docs guides with an automatically generated detector/configuration
+  catalog.
 - Added ICARUS canonical models and staged training/cache/evaluation/reporting
   pipelines for all 12 deployed chains, plus the co_261106 candidate with
   overlap-aware interaction targets and explicit orientation supervision.
@@ -43,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added staged DUNE-HD full-chain training, caching, evaluation and reporting
   pipelines for revisions 260202, 260510, 260626 and 261022, including the
   corrected-calibration training candidate used by the smoke test.
-- Added `scripts/pull_train_logs.sh` to download training logs, metrics, plots
+- Added `sprod logs` to download training logs, metrics, plots
   and metadata while excluding weights, caches and bulk data.
 - Added the SBND Gen-II production chain `full_chain_co_261019.yaml`, with
   post-processing that replaces likelihood flash matching by the barycenter
@@ -55,16 +52,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Gen-II database calibration and sets the data drift-coordinate error used in
   flash matching.
 
-### Fixed
-- Container jobs disable Python user-site packages so home-directory installs
-  cannot override the SPINE version and dependencies supplied by the image.
-- Container jobs no longer embed SPINE executables discovered on the submission
-  host's PATH. Explicit source overrides and local interactive discovery remain
-  supported; regenerate existing batch scripts to pick up the fix.
-- Balanced joint sampler overrides now survive both Singularity shell layers,
-  avoiding the truncated `{name:` sampler name at runtime.
-
 ### Changed
+- Package the production tools as `spine-prod` with the `sprod` command and
+  conventional `src/spine_prod` layout. Wheels include configurations, pipelines,
+  templates, and runtime defaults; editable installs use checkout resources.
+- Move continuation, cache archive/restore, preload, log download, and graceful
+  stop tools under `sprod`. Remove the former `scripts/` entry points; retain
+  only the root `submit.py` submission convenience entry point.
+- Default downloaded weights to a writable user cache (`SPINE_CACHE_DIR`
+  remains an override), independent of installed package permissions.
+- Generate job and timer commands through the package entry point, retaining
+  dependency-free Python 3.9 compute supervision. Existing campaigns should
+  finish on their original checkout before migrating.
 - Tuned the ICARUS co_261106 candidate after its completed smoke: track and
   interaction minibatches of 256, six-hour training caches, and two-hour
   evaluation. Keep training budgets, GPU counts and scan requests unchanged.
@@ -75,7 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Polaris dataset-list paths remain documented placeholders pending S3DF copies.
   Training budgets are five days for deghosting and three days for other trainers,
   anchored to existing detector pipelines and historical SBND job scripts.
-- Updated the default and minimum SPINE runtime to v1.4.4 for initial validation,
+- Require SPINE v1.4.4 or newer for initial validation,
   training-compatible shower-primary reporting, and overall semantic recall.
 - Full-chain reports consume new node-aligned shower-primary CSVs while retaining
   the legacy group-primary comparison separately. Evaluation policies match each
@@ -89,6 +88,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   all tree counts. Full validation does not reuse reference-only cached counts.
 - Restricted the SBND `mod_data_260501.yaml` data modifier to the 260501
   post-processing.
+
+### Fixed
+- ICARUS training MC contains only cryoE. Apply single-cryostat inputs to raw
+  training, cache generation and held-out evaluation across all 13 pipeline
+  revisions; use cryoE-only scan/filter bundles. Preserve historical feature
+  order, model/loss settings and full-detector inference configurations.
+- Container jobs disable Python user-site packages so home-directory installs
+  cannot override the SPINE version and dependencies supplied by the image.
+- Container jobs no longer embed SPINE executables discovered on the submission
+  host's PATH. Explicit source overrides and local interactive discovery remain
+  supported; regenerate existing batch scripts to pick up the fix.
+- Balanced joint sampler overrides now survive both Singularity shell layers,
+  avoiding the truncated `{name:` sampler name at runtime.
 
 ## [0.9.1] - 2026-09-18
 

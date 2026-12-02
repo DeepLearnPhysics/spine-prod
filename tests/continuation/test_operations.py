@@ -8,9 +8,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import controller as ctl
-from src.continuation import service
-from src.continuation import state as storage
+from spine_prod.continuation import controller as ctl
+from spine_prod.continuation import service
+from spine_prod.continuation import state as storage
 
 from .helpers import allocation, checkpoint, config
 
@@ -337,7 +337,7 @@ def test_start_is_idempotent_and_supports_manual_sites(tmp_path, monkeypatch):
         "operation": "select",
     }
     # Submission mapping is independent of the persistent controller identity.
-    from src.pipeline import PipelineRunner
+    from spine_prod.pipeline import PipelineRunner
 
     monkeypatch.setattr(PipelineRunner, "_submission_options", lambda *a, **k: {})
     ctl.start(context, [stage], tmp_path)
@@ -350,7 +350,7 @@ def test_start_is_idempotent_and_supports_manual_sites(tmp_path, monkeypatch):
 
 def test_start_rejects_multiple_accounts(tmp_path, monkeypatch):
     """One pipeline cannot register competing account-specific timers."""
-    from src.pipeline import PipelineRunner
+    from spine_prod.pipeline import PipelineRunner
 
     monkeypatch.setattr(
         PipelineRunner,
@@ -374,7 +374,7 @@ def test_start_rejects_multiple_accounts(tmp_path, monkeypatch):
 @pytest.mark.parametrize("site", ["nersc", "s3df", "anl"])
 def test_start_registers_before_advancing(tmp_path, monkeypatch, site):
     """Registration must succeed before the first NERSC allocation is submitted."""
-    from src.pipeline import PipelineRunner
+    from spine_prod.pipeline import PipelineRunner
 
     monkeypatch.setattr(
         PipelineRunner,
@@ -435,7 +435,7 @@ def test_stale_failure_diagnostic_is_ignored(controlled, monkeypatch):
 )
 def test_array_stage_gates_consumers(controlled, monkeypatch, sibling, expected_status):
     """Only complete success of a cache array releases the next pipeline stage."""
-    from src.continuation import scheduler
+    from spine_prod.continuation import scheduler
 
     path, _, _ = controlled
     data = storage.read(path)

@@ -3,8 +3,8 @@
 import hashlib
 from pathlib import Path
 
-from src.continuation import policy as policies
-from src.continuation import state as storage
+from spine_prod.continuation import policy as policies
+from spine_prod.continuation import state as storage
 
 
 def config(**extra):

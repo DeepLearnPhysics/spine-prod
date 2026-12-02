@@ -9,9 +9,9 @@ from unittest.mock import Mock, patch
 import pytest
 import yaml
 
-from src.client import PBSClient, SlurmClient
-from src.runs import RunManager
-from src.submitter import Submitter
+from spine_prod.client import PBSClient, SlurmClient
+from spine_prod.runs import RunManager
+from spine_prod.submitter import Submitter
 
 
 class TestSubmitterHelpers:
@@ -302,13 +302,14 @@ class TestSubmitterHelpers:
             mock_submitter.runtime.resolve_spine_filter_command(str(tmp_path / "bad"))
 
         with patch(
-            "src.submission.runtime.shutil.which", return_value="/usr/bin/spine-filter"
+            "spine_prod.submission.runtime.shutil.which",
+            return_value="/usr/bin/spine-filter",
         ):
             assert mock_submitter.runtime.resolve_spine_filter_command() == (
                 None,
                 None,
             )
-        with patch("src.submission.runtime.shutil.which", return_value=None):
+        with patch("spine_prod.submission.runtime.shutil.which", return_value=None):
             assert mock_submitter.runtime.resolve_spine_filter_command() == (None, None)
 
     def test_resolve_spine_cache_command_uses_checkout_module(
@@ -338,13 +339,14 @@ class TestSubmitterHelpers:
             mock_submitter.runtime.resolve_spine_cache_command(str(tmp_path / "bad"))
 
         with patch(
-            "src.submission.runtime.shutil.which", return_value="/usr/bin/spine-cache"
+            "spine_prod.submission.runtime.shutil.which",
+            return_value="/usr/bin/spine-cache",
         ):
             assert mock_submitter.runtime.resolve_spine_cache_command() == (
                 None,
                 None,
             )
-        with patch("src.submission.runtime.shutil.which", return_value=None):
+        with patch("spine_prod.submission.runtime.shutil.which", return_value=None):
             assert mock_submitter.runtime.resolve_spine_cache_command() == (None, None)
 
     @pytest.mark.parametrize("bind_paths", [None, "/existing"])
@@ -615,14 +617,14 @@ class TestSubmitterHelpers:
         assert resolved["include"] == "test/common/full_chain/report_v1.yaml"
         script = (attempt / "submit.sbatch").read_text()
         assert "spine-report --config" in script
-        assert 'scripts/check_spine_version.py\\" spine' in script
-        assert 'scripts/check_spine_version.py\\" None' not in script
+        assert '__main__.py\\" _check-version spine' in script
+        assert '__main__.py\\" _check-version None' not in script
         assert f"--input-dir {input_dir}" in script
         assert f"--output-dir {output_dir}" in script
 
     def test_report_config_materialization_supports_legacy_pyyaml(self, tmp_path):
         """Generated report recipes must not require PyYAML's sort_keys option."""
-        from src.submission.report import ReportRunner
+        from spine_prod.submission.report import ReportRunner
 
         source = tmp_path / "source.yaml"
         source.write_text("metadata: {}\nmetrics: {}\n", encoding="utf-8")
@@ -636,7 +638,7 @@ class TestSubmitterHelpers:
             return safe_dump(document, **kwargs)
 
         with patch(
-            "src.submission.report.yaml.safe_dump", side_effect=legacy_safe_dump
+            "spine_prod.submission.report.yaml.safe_dump", side_effect=legacy_safe_dump
         ):
             destination = ReportRunner._materialize_config(
                 source,
@@ -667,7 +669,9 @@ class TestSubmitterHelpers:
 
         with (
             patch.dict(os.environ, {}, clear=True),
-            patch("src.submission.runtime.shutil.which", side_effect=find_apptainer),
+            patch(
+                "spine_prod.submission.runtime.shutil.which", side_effect=find_apptainer
+            ),
         ):
             assert (
                 mock_submitter.runtime.sif_runtime_executable() == "/usr/bin/apptainer"
@@ -708,7 +712,7 @@ class TestSubmitterHelpers:
                 {"SPINE_CONTAINER_RUNTIME_BIN": "missing-runtime"},
                 clear=False,
             ),
-            patch("src.submission.runtime.shutil.which", return_value=None),
+            patch("spine_prod.submission.runtime.shutil.which", return_value=None),
             pytest.raises(RuntimeError, match="no executable was found"),
         ):
             mock_submitter.runtime.sif_runtime_executable()
@@ -719,7 +723,7 @@ class TestSubmitterHelpers:
                 {"SPINE_CONTAINER_PATH": str(tmp_path / "missing.sif")},
                 clear=False,
             ),
-            patch("src.submission.runtime.shutil.which", return_value=None),
+            patch("spine_prod.submission.runtime.shutil.which", return_value=None),
             pytest.raises(RuntimeError, match="no usable runtime"),
         ):
             mock_submitter.runtime.build_interactive_container_command("spine", False)
@@ -770,8 +774,10 @@ class TestSubmitterHelpers:
                 },
                 clear=False,
             ),
-            patch("src.submission.runtime.Path.exists", report_cvmfs_exists),
-            patch("src.submission.runtime.shutil.which", side_effect=find_docker),
+            patch("spine_prod.submission.runtime.Path.exists", report_cvmfs_exists),
+            patch(
+                "spine_prod.submission.runtime.shutil.which", side_effect=find_docker
+            ),
         ):
             command = mock_submitter.runtime.build_interactive_container_command(
                 "spine -c config.yaml", True
@@ -800,7 +806,9 @@ class TestSubmitterHelpers:
             patch.object(
                 mock_submitter.runtime, "sif_runtime_executable", return_value=None
             ),
-            patch("src.submission.runtime.shutil.which", side_effect=find_docker),
+            patch(
+                "spine_prod.submission.runtime.shutil.which", side_effect=find_docker
+            ),
         ):
             command = mock_submitter.runtime.build_interactive_container_command(
                 "spine -c config.yaml", False
@@ -879,7 +887,7 @@ class TestBatchSpineOverride:
             ),
             patch.object(mock_submitter, "preload_downloads") as preload,
             patch.object(SlurmClient, "submit", side_effect=["10", "20", "30"]),
-            patch("src.submission.runtime.shutil.which", return_value=None),
+            patch("spine_prod.submission.runtime.shutil.which", return_value=None),
         ):
             job_ids = mock_submitter.submit_job(
                 config="infer/icarus",
@@ -1554,7 +1562,7 @@ class TestBatchSpineOverride:
         }
         kwargs.update(options)
         with (
-            patch("src.submission.batch.survey_sources") as survey,
+            patch("spine_prod.submission.batch.survey_sources") as survey,
             patch.object(mock_submitter.batch_client, "submit") as submit,
         ):
             with pytest.raises(error, match=message):
@@ -1589,7 +1597,7 @@ class TestBatchSpineOverride:
             ),
             patch.object(mock_submitter.batch_client, "submit", return_value="joint"),
             patch(
-                "src.submission.batch.survey_sources",
+                "spine_prod.submission.batch.survey_sources",
                 return_value={"primary": [5] * 5, "secondary": [200]},
             ) as survey,
         ):
@@ -1982,7 +1990,8 @@ SPINE_CONTAINER_PATH=/unused.sif
             ),
             patch.object(mock_submitter.batch_client, "submit", return_value="cache"),
             patch(
-                "src.submission.batch.uuid.uuid4", return_value=Mock(hex="attempt-id")
+                "spine_prod.submission.batch.uuid.uuid4",
+                return_value=Mock(hex="attempt-id"),
             ),
         ):
             assert mock_submitter.submit_job(
@@ -2559,7 +2568,10 @@ SPINE_CONTAINER_PATH=/unused.sif
         assert len(scripts) == 1
 
         script = scripts[0].read_text(encoding="utf-8")
-        assert 'BIND_PATHS="/sdf/,/sdf/data/neutrino/software/spine-dev"' in script
+        assert 'BIND_PATHS="/sdf/,/sdf/data/neutrino/software/spine-dev,' in script
+        from spine_prod.paths import cli_path
+
+        assert str(cli_path().parent) in script
 
     def test_submit_job_accepts_output_suffix(self, mock_submitter, tmp_path):
         """Test batch submission can override the derived output suffix."""
@@ -3204,8 +3216,8 @@ class TestCVMFSOption:
         assert 'kill -USR1 "$SPINE_PROD_WORKLOAD_PID"' not in script
         assert 'eval "exec $RUN_CMD" &' in script
         assert "exec spine -S $TASK_FILE_LIST" in script
-        assert "scripts/check_spine_version.py" in script
-        assert script.index("scripts/check_spine_version.py") < script.index(
+        assert "__main__.py" in script
+        assert script.index("__main__.py") < script.index(
             "exec spine -S $TASK_FILE_LIST"
         )
         syntax = subprocess.run(
@@ -3256,7 +3268,7 @@ class TestPreloadDownloads:
 
     def test_preload_downloads_invokes_helper(self, mock_submitter, workspace_root):
         """Test submitter invokes the preload helper with the requested config."""
-        with patch("src.submitter.preload_downloads") as preload:
+        with patch("spine_prod.submitter.preload_downloads") as preload:
             mock_submitter.preload_downloads("infer/2x2/full_chain_240819.yaml")
 
         preload.assert_called_once_with(
@@ -3265,6 +3277,8 @@ class TestPreloadDownloads:
 
     def test_preload_downloads_raises_on_failure(self, mock_submitter):
         """Test preload failures stop submission before jobs are queued."""
-        with patch("src.submitter.preload_downloads", side_effect=RuntimeError("boom")):
+        with patch(
+            "spine_prod.submitter.preload_downloads", side_effect=RuntimeError("boom")
+        ):
             with pytest.raises(RuntimeError, match="boom"):
                 mock_submitter.preload_downloads("infer/2x2/full_chain_240819.yaml")

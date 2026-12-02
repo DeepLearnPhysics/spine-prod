@@ -76,5 +76,5 @@ References: [NERSC distributed training](https://docs.nersc.gov/machinelearning/
 [Polaris PyTorch](https://docs.alcf.anl.gov/polaris/data-science/frameworks/pytorch/),
 [PyTorch torchrun](https://docs.pytorch.org/docs/stable/elastic/run.html).
 
-The optional [cluster smoke tests](../tests/README.md) provide a short UResNet
+The optional [cluster smoke tests](testing.md) provide a short UResNet
 submission for checking a new deployment.

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from src.runs import RunManager
+from spine_prod.runs import RunManager
 
 
 def write_config(path: Path, value: str = "base: {}\n") -> str:

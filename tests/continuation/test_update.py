@@ -8,8 +8,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import update
-from src.continuation.state import atomic_json, read
+from spine_prod.continuation import update
+from spine_prod.continuation.state import atomic_json, read
 
 
 @pytest.fixture
@@ -186,7 +186,10 @@ def test_options_required_and_empty_cache_allowed(campaign, mock_submitter):
 
 def test_cli_preview(campaign, monkeypatch):
     path, workspace, state = campaign
-    script = Path(__file__).resolve().parents[2] / "scripts/update_continuation.py"
+    script = (
+        Path(__file__).resolve().parents[2]
+        / "src/spine_prod/cli/update_continuation.py"
+    )
     monkeypatch.setattr(
         sys,
         "argv",
@@ -240,8 +243,8 @@ def test_destination_validation(campaign, mock_submitter, tmp_path, content):
 def test_next_resume_keeps_checkpoint_and_uses_updated_minimum(
     campaign, mock_submitter, monkeypatch
 ):
-    from src.continuation import controller
-    from src.continuation.state import manifest_path
+    from spine_prod.continuation import controller
+    from spine_prod.continuation.state import manifest_path
 
     path, workspace, original = campaign
     run_dir = original["records"][1]["options"]["run_dir"]
@@ -279,7 +282,10 @@ def test_margin_only_cli_preserves_running_state_and_caches(campaign, monkeypatc
     # Completed trainers must keep their historical policy.
     original["records"][3]["status"] = "completed"
     atomic_json(path, original)
-    script = Path(__file__).resolve().parents[2] / "scripts/update_continuation.py"
+    script = (
+        Path(__file__).resolve().parents[2]
+        / "src/spine_prod/cli/update_continuation.py"
+    )
     monkeypatch.setattr(
         sys,
         "argv",
@@ -318,7 +324,10 @@ def test_invalid_margin_does_not_change_controller(campaign, mock_submitter, mar
 
 def test_cache_task_update_only_changes_waiting_cache_options(campaign, monkeypatch):
     path, workspace, original = campaign
-    script = Path(__file__).resolve().parents[2] / "scripts/update_continuation.py"
+    script = (
+        Path(__file__).resolve().parents[2]
+        / "src/spine_prod/cli/update_continuation.py"
+    )
     monkeypatch.setattr(
         sys,
         "argv",
@@ -365,7 +374,10 @@ def test_cache_walltime_cli_preserves_training_and_grouping(campaign, monkeypatc
     path, workspace, original = campaign
     original["records"][2]["options"].update(ntasks=100, time="08:00:00")
     atomic_json(path, original)
-    script = Path(__file__).resolve().parents[2] / "scripts/update_continuation.py"
+    script = (
+        Path(__file__).resolve().parents[2]
+        / "src/spine_prod/cli/update_continuation.py"
+    )
     monkeypatch.setattr(
         sys,
         "argv",

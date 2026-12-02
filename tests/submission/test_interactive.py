@@ -65,8 +65,14 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
-            patch("src.submission.interactive.subprocess.run", return_value=completed),
+            patch(
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
+            ),
         ):
             assert (
                 mock_submitter.run_interactive(
@@ -103,8 +109,14 @@ class TestInteractiveExecution:
                 return_value=str(composite),
             ) as create_composite,
             patch.object(mock_submitter, "preload_downloads") as preload,
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
-            patch("src.submission.interactive.subprocess.run", return_value=completed),
+            patch(
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
+            ),
         ):
             assert (
                 mock_submitter.run_interactive(
@@ -140,8 +152,14 @@ class TestInteractiveExecution:
                 "create_latest_config",
                 return_value=str(latest),
             ) as create_latest,
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
-            patch("src.submission.interactive.subprocess.run", return_value=completed),
+            patch(
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
+            ),
         ):
             assert (
                 mock_submitter.run_interactive(
@@ -161,9 +179,13 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -204,9 +226,13 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -229,9 +255,13 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -269,9 +299,13 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -303,9 +337,13 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -329,8 +367,14 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
-            patch("src.submission.interactive.subprocess.run", return_value=completed),
+            patch(
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
+            ),
             patch("sys.stderr", new_callable=io.StringIO) as stderr,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -393,9 +437,10 @@ class TestInteractiveExecution:
                 },
                 clear=False,
             ),
-            patch("src.submission.runtime.shutil.which", side_effect=fake_which),
+            patch("spine_prod.submission.runtime.shutil.which", side_effect=fake_which),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -491,9 +536,10 @@ class TestInteractiveExecution:
                 },
                 clear=False,
             ),
-            patch("src.submission.runtime.shutil.which", side_effect=fake_which),
+            patch("spine_prod.submission.runtime.shutil.which", side_effect=fake_which),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -534,9 +580,10 @@ class TestInteractiveExecution:
                 },
                 clear=False,
             ),
-            patch("src.submission.runtime.shutil.which", side_effect=fake_which),
+            patch("spine_prod.submission.runtime.shutil.which", side_effect=fake_which),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -580,9 +627,10 @@ class TestInteractiveExecution:
                 },
                 clear=False,
             ),
-            patch("src.submission.runtime.shutil.which", side_effect=fake_which),
+            patch("spine_prod.submission.runtime.shutil.which", side_effect=fake_which),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -611,9 +659,10 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value=None),
+            patch("spine_prod.submission.runtime.shutil.which", return_value=None),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -636,9 +685,13 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -663,9 +716,13 @@ class TestInteractiveExecution:
         completed = type("Completed", (), {"returncode": 0})()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value="/usr/bin/spine"),
             patch(
-                "src.submission.interactive.subprocess.run", return_value=completed
+                "spine_prod.submission.runtime.shutil.which",
+                return_value="/usr/bin/spine",
+            ),
+            patch(
+                "spine_prod.submission.interactive.subprocess.run",
+                return_value=completed,
             ) as run,
         ):
             exit_code = mock_submitter.run_interactive(
@@ -704,7 +761,7 @@ class TestInteractiveExecution:
         input_file.touch()
 
         with (
-            patch("src.submission.runtime.shutil.which", return_value=None),
+            patch("spine_prod.submission.runtime.shutil.which", return_value=None),
             pytest.raises(
                 RuntimeError, match="SPINE.*PATH|--spine-path|SPINE_LOCAL_PATH"
             ),

@@ -1,6 +1,51 @@
-# Configuration-only repository - no Python package to install
-# This file provides centralized configuration for development tools
-# Aligned with SPINE repository standards: https://github.com/DeepLearnPhysics/SPINE
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spine-prod"
+dynamic = ["version"]
+description = "SPINE production configuration and HPC workflow orchestration"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "DeepLearnPhysics Collaboration"}]
+requires-python = ">=3.10"
+dependencies = ["jinja2>=3.0.0", "pyyaml>=5.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/DeepLearnPhysics/spine-prod"
+Repository = "https://github.com/DeepLearnPhysics/spine-prod"
+Documentation = "https://spine-prod.readthedocs.io/"
+"Bug Tracker" = "https://github.com/DeepLearnPhysics/spine-prod/issues"
+
+[project.optional-dependencies]
+docs = ["sphinx>=7,<9", "myst-parser>=3,<5", "sphinx-rtd-theme>=3,<4", "sphinx-copybutton>=0.5,<1"]
+joint = ["uproot>=5.0.0"]
+dev = [
+    "uproot>=5.0.0", "pytest>=6.0.0", "pytest-cov>=2.10.0",
+    "black>=23.0.0", "isort>=5.12.0", "flake8>=6.0.0",
+    "pre-commit>=3.0.0", "yamllint>=1.35",
+]
+
+[tool.hatch.version]
+path = "src/spine_prod/version.py"
+
+[project.scripts]
+sprod = "spine_prod.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spine_prod"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"config" = "spine_prod/data/config"
+"pipelines" = "spine_prod/data/pipelines"
+"templates" = "spine_prod/data/templates"
+"configure.sh" = "spine_prod/data/configure.sh"
+"DEFAULT_SPINE_VERSION" = "spine_prod/data/DEFAULT_SPINE_VERSION"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/config", "/pipelines", "/templates", "/tests", "/docs", "/examples", "/configure.sh", "/DEFAULT_SPINE_VERSION", "/submit.py", "/requirements*.txt", "/README.md", "/LICENSE", "/QUICKREF.md", "/CHANGELOG.md", "/pyproject.toml"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"
@@ -11,7 +56,7 @@ addopts = [
     "-ra",
     "-q",
     "--strict-markers",
-    "--cov=.",
+    "--cov=src/spine_prod",
     "--cov-report=term-missing",
 ]
 markers = [
@@ -46,7 +91,7 @@ use_parentheses = true
 ensure_newline_before_comments = true
 
 [tool.coverage.run]
-source = ["."]
+source = ["src/spine_prod"]
 omit = [
     "*/test/*",
     "*/tests/*",

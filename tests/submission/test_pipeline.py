@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from src.runs import RunManager
+from spine_prod.runs import RunManager
 
 
 class TestPipelineSubmission:
@@ -633,7 +633,7 @@ class TestPipelineSubmission:
 
     def test_report_rejects_non_mapping_configuration(self, tmp_path):
         """Report recipes must be mappings before provenance is injected."""
-        from src.submission.report import ReportRunner
+        from spine_prod.submission.report import ReportRunner
 
         source = tmp_path / "source.yaml"
         source.write_text("- invalid\n", encoding="utf-8")
@@ -759,14 +759,15 @@ class TestPipelineSubmission:
             mock_submitter.runtime.resolve_spine_report_command(str(tmp_path / "bad"))
 
         with patch(
-            "src.submission.runtime.shutil.which", return_value="/usr/bin/spine-report"
+            "spine_prod.submission.runtime.shutil.which",
+            return_value="/usr/bin/spine-report",
         ):
             assert mock_submitter.runtime.resolve_spine_report_command() == (
                 None,
                 None,
             )
 
-        with patch("src.submission.runtime.shutil.which", return_value=None):
+        with patch("spine_prod.submission.runtime.shutil.which", return_value=None):
             assert mock_submitter.runtime.resolve_spine_report_command() == (None, None)
 
     @pytest.mark.parametrize(

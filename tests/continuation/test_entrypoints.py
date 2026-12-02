@@ -6,9 +6,9 @@ from unittest.mock import Mock
 import pytest
 import yaml
 
-import src
-from src.continuation import controller
-from src.pipeline.validation import StageValidator
+import spine_prod as src
+from spine_prod.continuation import controller
+from spine_prod.pipeline.validation import StageValidator
 
 
 def test_lazy_import_rejects_unknown_attribute():

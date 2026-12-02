@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from src import cache_archive as cache
-from src.continuation.state import atomic_json
+from spine_prod import cache_archive as cache
+from spine_prod.continuation.state import atomic_json
 
 
 @pytest.fixture
@@ -157,7 +157,7 @@ def test_script_archive_and_restore(repository, tmp_path, monkeypatch, capsys):
     import sys
 
     source, destination, _ = repository
-    script = Path(__file__).resolve().parents[1] / "scripts/cache_archive.py"
+    script = Path(__file__).resolve().parents[1] / "src/spine_prod/cli/cache_archive.py"
     monkeypatch.setattr(
         sys, "argv", [str(script), "archive", str(source), str(destination)]
     )

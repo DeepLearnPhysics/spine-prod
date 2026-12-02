@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from src.sites import (
+from spine_prod.sites import (
     allocation_limits,
     duration_seconds,
     map_stage,

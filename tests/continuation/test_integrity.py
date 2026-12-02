@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.continuation import checkpoints, policy, scheduler, state
+from spine_prod.continuation import checkpoints, policy, scheduler, state
 
 from .helpers import allocation, checkpoint, config
 
@@ -205,7 +205,7 @@ def test_slurm_accounting_ignores_steps_and_live_jobs(monkeypatch):
 
 def test_site_minimum_cannot_be_bypassed_by_stage_budget(monkeypatch):
     """A stage's smaller minimum cannot make an unusable final allocation valid."""
-    from src import sites
+    from spine_prod import sites
 
     monkeypatch.setattr(sites, "allocation_limits", lambda *a: {"min_time": "00:05:00"})
     monkeypatch.setattr(sites, "validate_allocation", lambda *a: None)

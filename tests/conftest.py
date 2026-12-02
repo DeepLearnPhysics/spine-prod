@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 # Add parent directory to path to import the source package
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from src.submitter import Submitter  # noqa: E402
+from spine_prod.submitter import Submitter  # noqa: E402
 
 
 @pytest.fixture

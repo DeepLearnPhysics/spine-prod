@@ -1,3 +1,5 @@
+from spine_prod.paths import cli_path
+
 """Allocation lifecycle, accounting and consumer gating regression tests."""
 
 import json
@@ -7,10 +9,10 @@ from types import SimpleNamespace
 import pytest
 from jinja2 import Template
 
-from src.continuation import controller as pipeline
-from src.continuation import policy as policies
-from src.continuation import scheduler as scheduling
-from src.continuation import state as storage
+from spine_prod.continuation import controller as pipeline
+from spine_prod.continuation import policy as policies
+from spine_prod.continuation import scheduler as scheduling
+from spine_prod.continuation import state as storage
 
 from .helpers import allocation, checkpoint, config
 
@@ -250,6 +252,7 @@ def test_directives_and_shell_syntax(site, tmp_path):
     source = Path("templates") / ("job_template_" + site)
     rendered = Template(source.read_text()).render(
         time="01:00:00",
+        sprod_entry=str(cli_path()),
         continuation_attempt={"token": "spc-test", "request": {"min_time": "00:10:00"}},
         continuation_policy={"checkpoint_margin": 60},
         continuation_run_dir=str(tmp_path),
@@ -269,7 +272,7 @@ def test_directives_and_shell_syntax(site, tmp_path):
         assert "--time-min=00:10:00" in rendered
         assert "--signal=B:USR2@60" in rendered
     assert "--require-continuation" in rendered
-    assert "continuation_runtime.py" in rendered
+    assert "_runtime" in rendered
     assert '--continuation-dir "/scratch/control"' in rendered
     script = tmp_path / "job.sh"
     script.write_text(rendered)
@@ -369,6 +372,7 @@ def test_shell_trap_supervisor_and_launcher_handle_repeated_pause(tmp_path):
         "while not p.exists(): time.sleep(.02)\ntime.sleep(.2)\n"
     )
     rendered = Template(Path("templates/job_template_nersc.sbatch").read_text()).render(
+        sprod_entry=str(cli_path()),
         continuation_attempt=attempt,
         continuation_policy=config(),
         continuation_run_dir=str(tmp_path),
@@ -470,7 +474,7 @@ def test_runtime_probes_actual_executable_contract(tmp_path, capability, expecte
     result = subprocess.run(
         [
             sys.executable,
-            "scripts/check_spine_version.py",
+            "src/spine_prod/cli/check_spine_version.py",
             "--require-continuation",
             sys.executable,
             str(executable),
@@ -647,8 +651,9 @@ def test_periodic_controller_script_runs_with_minimal_environment(
     # Use the real configure.sh, which legitimately reads unset shell variables.
     (basedir / "configure.sh").write_text(Path("configure.sh").read_text())
     (basedir / "DEFAULT_SPINE_VERSION").write_text("1.4.4\n")
-    (scripts / "continue_training.py").write_text(
-        "import os, sys\nassert sys.argv[1] == 'advance'\nassert os.environ['SPINE_CONTAINER_TAG'] == 'custom-tag'\nassert 'SLURM_MEM_PER_CPU' not in os.environ\n"
+    monkeypatch.setattr(pipeline, "cli_path", lambda: scripts / "entry.py")
+    (scripts / "entry.py").write_text(
+        "import os, sys\nassert sys.argv[1:3] == ['continue', 'advance']\nassert os.environ['SPINE_CONTAINER_TAG'] == 'custom-tag'\nassert 'SLURM_MEM_PER_CPU' not in os.environ\n"
     )
     manifest = tmp_path / "run/.spine-prod/continuation_pipeline.json"
     manifest.parent.mkdir(parents=True)
@@ -669,7 +674,7 @@ def test_periodic_controller_script_runs_with_minimal_environment(
 def test_all_training_stages_report_policy_in_dry_run(tmp_path, capsys, monkeypatch):
     from unittest.mock import Mock
 
-    from src.submitter import Submitter
+    from spine_prod.submitter import Submitter
 
     monkeypatch.setenv("SCRATCH", "/pscratch/sd/t/test")
     context = Submitter()
@@ -762,12 +767,12 @@ def test_flock_failure_emits_traceback_and_diagnostic_without_launch(tmp_path):
     attempt_dir.mkdir()
     attempt = storage.reserve(tmp_path, "identity", config(), "slurm", attempt_dir)
     storage.submitted(tmp_path, attempt["token"], "123")
-    script = str(Path("scripts/continuation_runtime.py").resolve())
+    script = str(cli_path())
     code = (
-        "import runpy, sys, src.continuation.state as storage\n"
+        "import runpy, sys, spine_prod.continuation.state as storage\n"
         "def fail(*args): raise OSError(524, 'Unknown error 524')\n"
         "storage.fcntl.flock = fail\n"
-        f"sys.argv = [{script!r}, {str(tmp_path)!r}, {attempt['token']!r}, '--', 'does-not-exist']\n"
+        f"sys.argv = [{script!r}, '_runtime', {str(tmp_path)!r}, {attempt['token']!r}, '--', 'does-not-exist']\n"
         f"runpy.run_path({script!r}, run_name='__main__')\n"
     )
     result = subprocess.run(
@@ -833,7 +838,7 @@ def test_watchdog_uses_actual_deadline_and_remaining_budget(
     state = storage.read(manifest)
     state["used_seconds"] = used
     storage.atomic_json(manifest, state)
-    from src.continuation import runtime as module
+    from spine_prod.continuation import runtime as module
 
     now = [1000.0]
     monkeypatch.setattr(module.time, "time", lambda: now[0])
@@ -867,7 +872,7 @@ def test_training_budget_survives_nersc_site_mapping(profile):
     """A site allocation ceiling must not truncate the logical training budget."""
     import yaml
 
-    from src.sites import map_stage
+    from spine_prod.sites import map_stage
 
     catalog = yaml.safe_load(Path("templates/profiles.yaml").read_text())
     mapped = map_stage(
@@ -1210,7 +1215,7 @@ def test_cache_retry_submits_new_attempt_in_existing_directory(
 def test_retry_falls_back_to_initial_checkpoint(tmp_path, periodic):
     import hashlib
 
-    from src.runs import RunManager
+    from spine_prod.runs import RunManager
 
     run = tmp_path / "train"
     weights = run / "weights"

@@ -160,7 +160,7 @@ INNER_CMD="${INNER_CMD}source {{ (flashmatch_path ~ '/configure.sh')|tojson }}; 
 # Ignore Python packages installed in the mounted user home.
 INNER_CMD="$INNER_CMD export PYTHONNOUSERSITE=1; "
 # Validate the configuration API inside the selected runtime.
-INNER_CMD="$INNER_CMD python3 \"{{ basedir }}/scripts/check_spine_version.py\" {% if continuation_attempt %}--require-continuation {% endif %}{{ spine_cmd|default('spine', true) }} || exit \$?; "
+INNER_CMD="$INNER_CMD python3 \"{{ sprod_entry }}\" _check-version {% if continuation_attempt %}--require-continuation {% endif %}{{ spine_cmd|default('spine', true) }} || exit \$?; "
 {% if cache_repository %}
 # Register the shared publication fence after scheduler dependencies clear.
 INNER_CMD="${INNER_CMD}export SPINE_CACHE_PUBLICATION_ID={{ cache_publication_id_shell }}; {{ cache_begin_cmd }} begin {{ cache_repository_shell }} {{ cache_stage_shell }} --publication-id {{ cache_publication_id_shell }} || exit 1; "
@@ -168,7 +168,7 @@ INNER_CMD="${INNER_CMD}export SPINE_CACHE_PUBLICATION_ID={{ cache_publication_id
 {% if custom_command %}
 INNER_CMD="${INNER_CMD}exec {{ custom_command }}"
 {% else %}
-INNER_CMD="${INNER_CMD}exec {% if nodes|default(1)|int > 1 %}python3 \"{{ basedir }}/scripts/distributed_launch.py\" --nodes {{ nodes }} --gpus-per-node {{ gpus_per_node }} --scheduler slurm -- {% endif %}{{ spine_cmd|default('spine', true) }}{% if file_list_pattern and not named_source_args %} -S $TASK_FILE_LIST{% endif %} {{ output_args }} -c {{ config }} --log-dir {{ spine_log_dir|default(log_dir) }}{% if spine_cli_overrides %} {{ spine_cli_overrides }}{% endif %}"
+INNER_CMD="${INNER_CMD}exec {% if nodes|default(1)|int > 1 %}python3 \"{{ sprod_entry }}\" _distributed --nodes {{ nodes }} --gpus-per-node {{ gpus_per_node }} --scheduler slurm -- {% endif %}{{ spine_cmd|default('spine', true) }}{% if file_list_pattern and not named_source_args %} -S $TASK_FILE_LIST{% endif %} {{ output_args }} -c {{ config }} --log-dir {{ spine_log_dir|default(log_dir) }}{% if spine_cli_overrides %} {{ spine_cli_overrides }}{% endif %}"
 {% endif %}
 
 # Add Shifter modules requested by the job profile/options
@@ -187,7 +187,7 @@ RUN_CMD="srun {% if nodes|default(1)|int > 1 %}--nodes={{ nodes }} --ntasks={{ n
 
 {% if continuation_attempt %}
 # Keep the batch shell responsive and forward only to the supervisor.
-python3 {{ (basedir ~ '/scripts/continuation_runtime.py')|tojson }} \
+python3 {{ sprod_entry|tojson }} _runtime \
     {% if continuation_dir %}--continuation-dir {{ continuation_dir|tojson }} {% endif %}{{ continuation_run_dir|tojson }} {{ continuation_attempt.token|tojson }} \
     -- bash -c "$RUN_CMD" &
 CONTINUATION_PID=$!

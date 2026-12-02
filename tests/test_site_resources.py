@@ -3,8 +3,8 @@
 import pytest
 import yaml
 
-from src.pipeline import PipelineDefinition
-from src.sites import map_stage, validate_allocation
+from spine_prod.pipeline import PipelineDefinition
+from spine_prod.sites import map_stage, validate_allocation
 
 
 @pytest.fixture(
@@ -53,7 +53,7 @@ def test_dune_mapping(catalog, workspace_root, site, prefix, pipeline_path):
 
 @pytest.mark.parametrize("site", ["nersc", "s3df", "alcf"])
 def test_dune_budgets_and_site_requests(catalog, workspace_root, site, pipeline_path):
-    from src.continuation.policy import next_request, profile_policy
+    from spine_prod.continuation.policy import next_request, profile_policy
 
     definition = PipelineDefinition.load(
         str(workspace_root / pipeline_path),
@@ -82,7 +82,7 @@ def test_dune_budgets_and_site_requests(catalog, workspace_root, site, pipeline_
 
 
 def test_explicit_overlong_request_is_rejected(catalog):
-    from src.continuation.policy import profile_policy
+    from spine_prod.continuation.policy import profile_policy
 
     stage = {
         "profile": "s3df_ampere_full",
@@ -102,7 +102,7 @@ def test_explicit_overlong_request_is_rejected(catalog):
 
 
 def test_explicit_preferences_and_short_defaults(catalog):
-    from src.continuation.policy import profile_policy
+    from spine_prod.continuation.policy import profile_policy
 
     stage = {
         "profile": "s3df_ampere",
@@ -143,7 +143,7 @@ def test_dune_nersc_dry_run_preflights_all_training_stages(
 ):
     from unittest.mock import Mock
 
-    from src.continuation import service
+    from spine_prod.continuation import service
 
     monkeypatch.setattr(
         service,
@@ -205,7 +205,7 @@ def test_training_budget_uses_source_profile_default(catalog):
 def test_site_cli_time_preserves_pipeline_budget(mock_submitter, tmp_path, monkeypatch):
     from unittest.mock import Mock
 
-    from src.continuation import controller
+    from spine_prod.continuation import controller
 
     start = Mock(return_value={})
     monkeypatch.setattr(controller, "start", start)
