@@ -37,11 +37,7 @@ python3.12 -m venv "$ENV"
 On NERSC or Polaris, use the selected `python3 -m venv` and a site-local shared
 path instead. A regular installation bundles the configuration/pipeline/template
 files: the source checkout is not needed for ordinary operation afterward.
-Until the first package release is published, replace that install command with
-`"$ENV/bin/python" -m pip install /absolute/path/to/spine-prod` using the reviewed
-checkout, or install a built wheel. The public index does not yet establish
-availability of this CLI. For reproducibility, pin `spine-prod==X.Y.Z` once
-that version is released.
+For reproducibility, pin `spine-prod==1.0.0` when setting up a campaign.
 
 For development, `pip install -e /path/to/spine-prod` links to the checkout.
 That is convenient for edits but also makes a checkout change visible to queued

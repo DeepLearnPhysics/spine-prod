@@ -31,9 +31,7 @@ sprod --help
 Reuse this environment; there is no need to reinstall or source `configure.sh`
 for ordinary submissions.
 
-**Release setup is being prepared:** until the first PyPI upload, install the
-reviewed checkout with `python -m pip install /path/to/spine-prod`. Developers
-can use `python -m pip install -e .` for an editable checkout. Regular installs
+Developers can use `python -m pip install -e .` from a checkout. Regular installs
 bundle configurations, pipelines, templates, and runtime defaults.
 `python -m spine_prod` is equivalent to `sprod`.
 
