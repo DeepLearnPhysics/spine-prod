@@ -72,6 +72,13 @@ Use `infer/nd-lar/full_chain_261125.yaml` for the production model trained with
 `pipelines/nd-lar/full_chain_260924.yaml`. The release date follows the checkpoint,
 while the training recipe retains its original revision.
 
+MPV/MPR v02 comes from production **`SPINE_train_ND_2610`**, the first
+production to include an implementation of far-field effects. Some tuning
+details still need to be addressed, so this model inherits those simulation
+limitations. A future production configuration is planned with weights trained
+on MPV/MPR v3, which addresses those tuning issues; that model is not yet
+included here.
+
 Training used these dataset-list overrides:
 
 - Training: `/sdf/data/neutrino/ndlar/sim/mpvmpr_v02/train_file_list.txt`

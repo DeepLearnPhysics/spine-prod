@@ -4,6 +4,9 @@ __meta__:
   date: "2026-11-25"
   training_set: "MPV/MPR v02"
   training_recipe: "260924"
+  training_description: >-
+    SPINE_train_ND_2610: first production with far-field effects;
+    some tuning details remain to be addressed.
   description: ND-LAr full-chain weights from the 260924 staged training pipeline
   compatible_with:
     base: ">=240819"
