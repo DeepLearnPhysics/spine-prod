@@ -1,0 +1,17 @@
+{% extends "sphinx_rtd_theme/layout.html" %}
+
+{% block sidebartitle %}
+<a href="{{ pathto(root_doc) }}">
+  <img src="{{ logo_url }}" class="logo" alt="{{ _('SPINE logo') }}"/>
+</a>
+<div class="version-display">{{ project }} &middot; v{{ release }}</div>
+{% if READTHEDOCS or DEBUG %}
+  {% if theme_version_selector or theme_language_selector %}
+  <div class="switch-menus">
+    <div class="version-switch"></div>
+    <div class="language-switch"></div>
+  </div>
+  {% endif %}
+{% endif %}
+{% include "searchbox.html" %}
+{% endblock %}
