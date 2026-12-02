@@ -44,7 +44,7 @@
     border-left: 3px solid var(--spine-orange);
 }
 
-/* Style the version display created by JavaScript */
+/* Package and version label below the shared SPINE logo */
 .wy-side-nav-search .version-display {
     color: #fcfcfc;
     font-size: 0.85em;
