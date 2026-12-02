@@ -4,7 +4,7 @@
 [![codecov](https://codecov.io/gh/DeepLearnPhysics/spine-prod/branch/main/graph/badge.svg)](https://codecov.io/gh/DeepLearnPhysics/spine-prod)
 [![Documentation Status](https://img.shields.io/readthedocs/spine-prod/latest)](https://spine-prod.readthedocs.io/latest/)
 [![PyPI version](https://badge.fury.io/py/spine-prod.svg)](https://pypi.org/project/spine-prod/)
-[![Python version](https://img.shields.io/pypi/pyversions/spine-prod.svg)](https://pypi.org/project/spine-prod/)
+[![Python version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://pypi.org/project/spine-prod/)
 
 A production system for running [SPINE](https://github.com/DeepLearnPhysics/SPINE) (Scalable Particle Imaging with Neural Embeddings) reconstruction on HPC clusters with SLURM- and PBS-based batch systems.
 

@@ -11,6 +11,12 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "DeepLearnPhysics Collaboration"}]
 requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = ["jinja2>=3.0.0", "pyyaml>=5.0.0"]
 
 [project.urls]
