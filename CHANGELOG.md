@@ -7,11 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 - Stage-scoped launch overrides and previewable updates to unstarted continuation
   training stages, without editing packaged pipeline YAML.
 - ND-LAr 261125 production inference configuration with checksummed MPV/MPR v02
   weights trained using the 260924 staged pipeline.
+
+### Fixed
+- Corrected the Python support badge and declared supported Python versions in
+  PyPI package metadata.
+
+Full Changelog: [v1.0.0...v1.1.0](https://github.com/DeepLearnPhysics/spine-prod/compare/v1.0.0...v1.1.0)
 
 ## [1.0.0] - 2026-12-02
 
