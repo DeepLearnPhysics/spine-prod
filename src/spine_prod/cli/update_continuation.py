@@ -17,6 +17,9 @@ def main():
         "--parallel-pipeline",
         help="Import dependencies from the original pipeline YAML",
     )
+    parser.add_argument(
+        "--stage-override", action="append", metavar="STAGE.FIELD=VALUE"
+    )
     parser.add_argument("--min-time")
     parser.add_argument("--cache-dir")
     parser.add_argument("--checkpoint-margin")
@@ -30,6 +33,7 @@ def main():
         if any(
             value is not None
             for value in (
+                args.stage_override,
                 args.min_time,
                 args.cache_dir,
                 args.checkpoint_margin,
@@ -51,6 +55,7 @@ def main():
         checkpoint_margin=args.checkpoint_margin,
         cache_ntasks=args.cache_ntasks,
         cache_time=args.cache_time,
+        stage_overrides=args.stage_override,
     )
 
 

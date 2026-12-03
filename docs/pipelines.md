@@ -239,3 +239,33 @@ selection, and checkpoint provenance, and writes plots plus `summary.json` under
 `metrics/full_chain/report/artifacts`.
 
 See the [pipeline catalog](pipeline-catalog.md) for detector recipes, data assumptions, and defaults.
+
+### Override one stage at launch
+
+Use repeated `--stage-override STAGE.FIELD=VALUE` options to tune a packaged
+pipeline without copying its YAML:
+
+```bash
+sprod submit --pipeline nd-lar/full_chain_260924.yaml \
+  --workspace "$WORKSPACE" --site nersc \
+  --stage-override train_uresnet_ppn.minibatch_size=2
+```
+
+Add your usual account, input lists, warm-start and Scratch directory options.
+This changes only UResNet/PPN to two events per GPU. Other stages retain their
+batch sizes. Stage overrides take precedence over global CLI overrides and YAML;
+setting `minibatch_size` replaces an inherited `batch_size` (and vice versa).
+Names refer to expanded pipeline stages, and must belong to the selected stages.
+Unknown names, unsupported fields and conflicting assignments are errors.
+
+Supported fields are pipeline-wide software, runtime and scheduler options
+(except `bind_paths` and the legacy `larcv_basedir` alias), plus `ntasks`,
+`files_per_task` and `tensorboard`. Use YAML field spelling (`minibatch_size`,
+not `minibatch-size`). Integers and epochs are numeric, booleans use `true` or
+`false`, and strings such as `time=01:00:00` remain literal. Structural changes,
+inputs, model configuration paths and arbitrary nested SPINE settings still
+belong in YAML. With `--site`, scheduler overrides use the destination site's
+vocabulary and follow the same time/budget rules as global CLI options.
+
+For a saved continuation campaign, relaunching does not update its saved options.
+Use `sprod update` as described in the continuation guide instead.

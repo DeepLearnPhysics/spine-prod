@@ -1208,3 +1208,58 @@ def test_pipeline_runner_forwards_source_lists_to_expanded_training(
     assert job.call_args.kwargs["source_type"] == "source_list"
     assert job.call_args.kwargs["validation_files"] == ["/sdf/val.list"]
     assert job.call_args.kwargs["validation_source_type"] == "source_list"
+
+
+@pytest.mark.parametrize("site", [None, "s3df", "nersc"])
+def test_stage_overrides_survive_site_mapping(mock_submitter, tmp_path, site):
+    path = tmp_path / "pipeline.yaml"
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "defaults": {"batch_size": 16},
+                "stages": [
+                    {"name": "first", "config": "cache.yaml", "profile": "s3df_ampere"},
+                    {
+                        "name": "second",
+                        "config": "cache.yaml",
+                        "profile": "s3df_ampere",
+                    },
+                ],
+            }
+        )
+    )
+    with patch.object(mock_submitter, "submit_job", return_value=["10"]) as submit:
+        mock_submitter.submit_pipeline(
+            str(path),
+            site=site,
+            overrides={"batch_size": 32, "account": "project"},
+            stage_overrides=["first.minibatch_size=2", "first.time=01:00:00"],
+        )
+    first, second = [call.kwargs for call in submit.call_args_list]
+    assert first["minibatch_size"] == 2
+    assert first["batch_size"] is None
+    assert first["time"] == "01:00:00"
+    assert second["batch_size"] == 32
+    assert second["minibatch_size"] is None
+
+
+def test_override_of_unselected_stage_fails_before_submission(mock_submitter, tmp_path):
+    path = tmp_path / "pipeline.yaml"
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "stages": [
+                    {"name": "first", "config": "cache.yaml"},
+                    {"name": "second", "config": "cache.yaml"},
+                ]
+            }
+        )
+    )
+    with patch.object(mock_submitter, "submit_job") as submit:
+        with pytest.raises(ValueError, match="Unknown stage"):
+            mock_submitter.submit_pipeline(
+                str(path),
+                select_stages=["second"],
+                stage_overrides=["first.minibatch_size=2"],
+            )
+    submit.assert_not_called()

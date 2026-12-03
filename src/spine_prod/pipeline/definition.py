@@ -49,11 +49,12 @@ class PipelineDefinition(StageValidator):
         stage_module_weights: Mapping[str, Mapping[str, str]] | None = None,
         source_list: str | None = None,
         val_source_list: str | None = None,
+        stage_overrides: Mapping[str, Mapping[str, Any]] | None = None,
     ) -> "PipelineDefinition":
         """Load and validate a pipeline without contacting a scheduler.
 
         Configuration precedence is ``defaults < stage < global CLI overrides
-        < stage-specific module weights``. Every stage is validated before the
+        < stage-specific overrides < stage-specific module weights``. Every stage is validated before the
         definition is returned, preventing a malformed later stage from
         leaving a partially submitted workflow.
         """
@@ -121,6 +122,13 @@ class PipelineDefinition(StageValidator):
         )
         default_layer = cls._normalize_aliases(defaults, "Pipeline defaults")
         override_layer = cls._normalize_aliases(override_values, "Pipeline overrides")
+        from .overrides import validate_targets
+
+        stage_overrides = stage_overrides or {}
+        validate_targets(
+            stage_overrides,
+            [s.get("name") for s in raw_stages if isinstance(s, Mapping)],
+        )
         stages = []
         prior_names = set()
         for index, raw_stage in enumerate(raw_stages, start=1):
@@ -128,7 +136,13 @@ class PipelineDefinition(StageValidator):
                 raw_stage,
                 index,
                 default_layer,
-                override_layer,
+                (
+                    cls._merge_layers(
+                        override_layer, stage_overrides.get(raw_stage.get("name"), {})
+                    )
+                    if isinstance(raw_stage, Mapping)
+                    else override_layer
+                ),
                 prior_names,
             )
             stages.append(stage)

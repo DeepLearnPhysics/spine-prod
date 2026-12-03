@@ -440,3 +440,76 @@ def test_cache_updates_only_waiting_producers(campaign, mock_submitter, status):
     assert result["records"][3]["options"]["time"] == "01:00:00"
     assert result["records"][3]["options"]["ntasks"] == 100
     assert result["records"][:2] == original["records"][:2]
+
+
+def test_waiting_stage_override(campaign, mock_submitter):
+    path, workspace, original = campaign
+    args = dict(context=mock_submitter, stage_overrides=["next.minibatch_size=2"])
+    update.update_campaign(path, workspace, **args)
+    assert read(path) == original
+    backup = update.update_campaign(path, workspace, apply=True, **args)
+    state = read(path)
+    assert read(backup) == original
+    assert state["records"][:3] == original["records"][:3]
+    assert state["records"][3]["options"]["minibatch_size"] == 2
+    assert state["configuration_updates"][-1]["stage_overrides"] == {
+        "next": {"minibatch_size": 2}
+    }
+
+
+@pytest.mark.parametrize(
+    "assignment,match",
+    [
+        ("typo.minibatch_size=2", "Unknown stage"),
+        ("train.minibatch_size=2", "unstarted waiting"),
+        ("next.time=01:00:00", "support only"),
+        ("cache.minibatch_size=2", "continuation training"),
+    ],
+)
+def test_unsafe_stage_override(campaign, mock_submitter, assignment, match):
+    path, workspace, original = campaign
+    with pytest.raises(ValueError, match=match):
+        update.update_campaign(
+            path,
+            workspace,
+            context=mock_submitter,
+            stage_overrides=[assignment],
+            apply=True,
+        )
+    assert read(path) == original
+
+
+def test_stage_override_cli(campaign, monkeypatch):
+    path, workspace, original = campaign
+    from spine_prod.cli import update_continuation
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "sprod update",
+            str(path),
+            "--workspace",
+            str(workspace),
+            "--stage-override",
+            "next.minibatch_size=2",
+            "--apply",
+        ],
+    )
+    update_continuation.main()
+    assert read(path)["records"][3]["options"]["minibatch_size"] == 2
+
+
+def test_waiting_with_job_is_not_unstarted(campaign, mock_submitter):
+    path, workspace, original = campaign
+    original["records"][3]["jobs"] = ["old-job"]
+    atomic_json(path, original)
+    with pytest.raises(ValueError, match="unstarted"):
+        update.update_campaign(
+            path,
+            workspace,
+            context=mock_submitter,
+            stage_overrides=["next.minibatch_size=2"],
+            apply=True,
+        )
+    assert read(path) == original

@@ -435,6 +435,7 @@ def test_pipeline_mode_prints_stage_jobs(capsys):
         skip_stages=None,
         site=None,
         stage_module_weights=None,
+        stage_overrides=None,
         warm_start=None,
         source_list=None,
         val_source_list=None,
@@ -884,3 +885,19 @@ def test_pipeline_storage_options_forwarded():
         == "/durable/cache"
     )
     assert submitter.submit_pipeline.call_args.kwargs["audit_dir"] == "/durable/audit"
+
+
+def test_stage_override_forwarding():
+    _, runner, _ = run_main(
+        "--pipeline", "example.yaml", "--stage-override", "train.minibatch_size=2"
+    )
+    assert runner.submit_pipeline.call_args.kwargs["stage_overrides"] == [
+        "train.minibatch_size=2"
+    ]
+
+
+def test_stage_override_requires_pipeline():
+    with pytest.raises(SystemExit):
+        run_main(
+            "--config", "example.yaml", "--stage-override", "train.minibatch_size=2"
+        )

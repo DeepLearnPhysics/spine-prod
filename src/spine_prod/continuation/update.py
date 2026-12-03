@@ -5,7 +5,9 @@ import time
 import uuid
 from pathlib import Path
 
+from ..pipeline.definition import PipelineDefinition
 from ..pipeline.fields import PROFILE_FIELDS
+from ..pipeline.overrides import WAITING_FIELDS, parse_stage_overrides, validate_targets
 from ..pipeline.storage import validate_cache_storage, working_stages
 from ..sites import validate_allocation
 from .policy import profile_policy, seconds
@@ -22,6 +24,7 @@ def update_campaign(
     checkpoint_margin=None,
     cache_ntasks=None,
     cache_time=None,
+    stage_overrides=None,
 ):
     """Change future submission options under the controller lock.
 
@@ -33,6 +36,7 @@ def update_campaign(
     """
     from ..submitter import Submitter
 
+    scoped = parse_stage_overrides(stage_overrides)
     path = Path(path).expanduser().resolve()
     workspace = Path(workspace).expanduser().resolve()
     if (
@@ -41,9 +45,10 @@ def update_campaign(
         and checkpoint_margin is None
         and cache_ntasks is None
         and cache_time is None
+        and not scoped
     ):
         raise ValueError(
-            "Provide --min-time, --checkpoint-margin, --cache-dir, --cache-ntasks, and/or --cache-time"
+            "Provide --min-time, --checkpoint-margin, --cache-dir, --cache-ntasks, --cache-time, and/or --stage-override"
         )
     if minimum is not None:
         seconds(minimum)
@@ -60,6 +65,30 @@ def update_campaign(
         state = copy.deepcopy(original)
         context = context or Submitter(basedir=Path(state["basedir"]))
         records = state["records"]
+        validate_targets(scoped, [r["name"] for r in records])
+        for record in records:
+            values = scoped.get(record["name"])
+            if values:
+                if set(values) - WAITING_FIELDS:
+                    raise ValueError(
+                        "Campaign stage overrides support only batch_size, minibatch_size, num_workers, epochs and iterations"
+                    )
+                if record["status"] != "waiting" or record.get("jobs"):
+                    raise ValueError(
+                        "Stage overrides require an unstarted waiting stage; existing training has a fixed run identity: "
+                        + record["name"]
+                    )
+                if record["options"].get("continuation") is None:
+                    raise ValueError(
+                        "Campaign stage overrides require a continuation training stage"
+                    )
+                for field, value in values.items():
+                    print(
+                        f"{record['name']}.{field}: {record['options'].get(field)!r} -> {value!r}"
+                    )
+                record["options"] = PipelineDefinition._merge_layers(
+                    record["options"], values
+                )
         # Verify the workspace against actual stage paths, not a guessed root.
         for record in records:
             run_dir = record["options"].get("run_dir")
@@ -165,6 +194,7 @@ def update_campaign(
                 timestamp=time.time(),
                 backup=str(backup),
                 stages=changed,
+                stage_overrides=scoped,
                 min_time=minimum,
                 checkpoint_margin=checkpoint_margin,
                 cache_ntasks=cache_ntasks,
