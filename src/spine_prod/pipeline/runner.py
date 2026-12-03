@@ -9,7 +9,8 @@ from ..runs import RunManager
 from ..sites import allocation_limits, map_stage, validate_allocation
 from ..submission.base import SubmissionComponent
 from .definition import PipelineDefinition
-from .fields import PROFILE_FIELDS
+from .fields import EXCLUSIVE_GROUPS, PROFILE_FIELDS
+from .overrides import parse_stage_overrides, validate_targets
 
 
 class PipelineRunner(SubmissionComponent):
@@ -35,6 +36,7 @@ class PipelineRunner(SubmissionComponent):
         cache_dir: str | None = None,
         cache_archive_dir: str | None = None,
         audit_dir: str | None = None,
+        stage_overrides: Sequence[str] | None = None,
     ) -> dict[str, list[str]]:
         """Submit an ordered multi-stage production pipeline.
 
@@ -83,6 +85,8 @@ class PipelineRunner(SubmissionComponent):
         stage_module_weights : sequence, optional
             Repeated launch-time ``STAGE MODULE=PATH`` assignments. These
             override matching module weights in the pipeline document.
+        stage_overrides : sequence of str, optional
+            Repeated STAGE.FIELD=VALUE assignments, taking precedence over global CLI options.
         warm_start : str, optional
             Full-chain checkpoint used to initialize every selected training
             stage that declares a ``warm_start`` module mapping.
@@ -99,6 +103,7 @@ class PipelineRunner(SubmissionComponent):
         dict
             Mapping from stage names to scheduler job IDs.
         """
+        scoped = parse_stage_overrides(stage_overrides)
         # Source-list overrides expand with variables before any stage is submitted.
         parsed_stage_weights = PipelineDefinition.parse_stage_module_weights(
             stage_module_weights
@@ -122,6 +127,14 @@ class PipelineRunner(SubmissionComponent):
             stage_module_weights=parsed_stage_weights,
             source_list=source_list,
             val_source_list=val_source_list,
+            stage_overrides={
+                name: {
+                    key: value
+                    for key, value in values.items()
+                    if site is None or key not in ("time", "profile", "nodes")
+                }
+                for name, values in scoped.items()
+            },
         )
         from .storage import archive_plans, validate_cache_storage, working_stages
 
@@ -141,12 +154,27 @@ class PipelineRunner(SubmissionComponent):
             select_stages,
             skip_stages,
         )
+        validate_targets(scoped, [stage["name"] for stage in stages])
         # Validate every selected allocation before creating directories or jobs.
         if site is not None:
             stages = [
-                map_stage(self.profiles, stage, site, overrides) for stage in stages
+                map_stage(
+                    self.profiles,
+                    stage,
+                    site,
+                    PipelineDefinition._merge_layers(
+                        overrides or {}, scoped.get(stage["name"], {})
+                    ),
+                )
+                for stage in stages
             ]
         for stage in stages:
+            # Site mapping can reintroduce aliases from destination profiles.
+            for group in EXCLUSIVE_GROUPS:
+                chosen = group.intersection(scoped.get(stage["name"], {}))
+                if chosen:
+                    for field in group - chosen:
+                        stage.pop(field, None)
             profile = self.config_mgr.get_profile(stage.get("profile", "auto"))
             profile.update({key: stage[key] for key in PROFILE_FIELDS if key in stage})
             try:

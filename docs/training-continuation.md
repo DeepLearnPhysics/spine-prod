@@ -406,3 +406,24 @@ manifest format is unchanged, but pulling this branch into a checkout serving
 active campaigns does not rewrite their generated jobs or registered cron entries.
 The installed package and configuration directory must remain on shared storage
 accessible to the scheduler workers and the site's controller host.
+
+### Stage-specific training options before a stage starts
+
+To change a waiting training stage in a saved campaign:
+
+```bash
+sprod update "$MANIFEST" --workspace "$WORKSPACE" \
+  --stage-override train_uresnet_ppn.minibatch_size=2
+```
+
+Review the dry-run output, then repeat with `--apply`. The update takes the
+controller lock and saves a verified backup. Supported fields are `batch_size`,
+`minibatch_size`, `num_workers`, `epochs` and `iterations`; only the named,
+unstarted continuation training stage changes. Existing scheduler jobs are not
+modified or resubmitted.
+
+An already-started stage (including failed or paused training) cannot use this
+operation: scientific runtime options are part of its saved run identity. An
+explicit checkpoint migration is required to change those options safely; this
+command rejects the change rather than leaving the next allocation unable to
+resume. A launch-time override does not bypass that protection.

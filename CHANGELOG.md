@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Stage-scoped launch overrides and previewable updates to unstarted continuation
+  training stages, without editing packaged pipeline YAML.
 - ND-LAr 261125 production inference configuration with checksummed MPV/MPR v02
   weights trained using the 260924 staged pipeline.
 

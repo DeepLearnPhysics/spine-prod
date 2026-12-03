@@ -576,6 +576,12 @@ Examples:
         help="Preload SPINE !download assets on the submit host before execution.",
     )
 
+    parser.add_argument(
+        "--stage-override",
+        action="append",
+        metavar="STAGE.FIELD=VALUE",
+        help="Override one pipeline stage option (repeatable)",
+    )
     args = parser.parse_args()
 
     if args.scheduler is not None and args.graceful_stop is None:
@@ -614,6 +620,8 @@ Examples:
         parser.error("--select-stage cannot be combined with --from-stage/--to-stage")
     if args.weight_path is not None and args.pipeline:
         parser.error("--weight-path is stage-specific and cannot override a pipeline")
+    if args.stage_override is not None and not args.pipeline:
+        parser.error("--stage-override is only supported with --pipeline")
     if args.stage_module_weight is not None and not args.pipeline:
         parser.error("--stage-module-weight is only supported with --pipeline")
     if args.warm_start is not None and not args.pipeline:
@@ -833,6 +841,7 @@ Examples:
                 skip_stages=args.skip_stage,
                 site=args.site,
                 stage_module_weights=args.stage_module_weight,
+                stage_overrides=args.stage_override,
                 warm_start=args.warm_start,
                 source_list=args.source_list[0] if args.source_list else None,
                 val_source_list=(
