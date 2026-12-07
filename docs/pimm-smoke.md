@@ -63,3 +63,18 @@ stage directories for scheduler IDs, rendered scripts, logs, checkpoints and
 cache manifests. The recipe uses explicit S3DF profiles and ordinary SLURM
 dependencies; it does not install a continuation service or cron entry.
 Keep the workspace and runtime directories until every job has finished.
+
+## PPN matching memory
+
+Both launchers now pin SPINE with the PPN matching fix from PR #205, alongside
+the PIMM reader fixes. Generated UResNet+PPN training configs set
+`model.modules.ppn_loss.max_matching_pairs: 256000000`. Events below this
+threshold use the original calculation; larger events use bounded distance
+blocks without dropping training examples. The cap does not bound total GPU
+memory. Throughput and cap tuning remain to be measured on the campaign.
+
+For a fresh full-size campaign, use `launch_pimm_training_s3df.sh`; the smoke
+launcher intentionally uses smaller networks and one epoch. Existing generated
+workspaces are not changed by pulling this branch: they retain their source
+pins and concrete configs. Do not rerun the bootstrap in an existing workspace
+or start a second controller for it.

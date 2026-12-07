@@ -275,6 +275,7 @@ def generate(repo, workspace, data_root, tasks, seed=0):
             if component in ("uresnet_ppn", "graph_spice"):
                 augment_cnn(cfg, component)
             if component == "uresnet_ppn":
+                cfg["model"]["modules"]["ppn_loss"]["max_matching_pairs"] = 256000000
                 stage["depends_on"] = dependencies["train"] + dependencies["validation"]
             if component.startswith("grappa_"):
                 branch = component.removeprefix("grappa_")

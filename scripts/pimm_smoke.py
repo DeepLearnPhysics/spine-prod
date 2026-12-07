@@ -139,6 +139,7 @@ def generate(
         if "ntasks" in stage:
             stage["ntasks"] = 1
         if stage["name"] == "train_uresnet_ppn":
+            cfg["model"]["modules"]["ppn_loss"]["max_matching_pairs"] = 256000000
             stage["depends_on"] = ["prepare_train", "prepare_validation"]
         path = config_dir / Path(stage["config"]).name
         # Different models often share filenames; use the full logical stage name.
