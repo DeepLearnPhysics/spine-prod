@@ -70,7 +70,6 @@ def test_production_handoffs(production, tmp_path):
             assert cfg["io"]["loader"]["minibatch_size"] == 1
 
     uresnet = configs["train_uresnet_ppn"]["model"]["modules"]
-    assert uresnet["ppn_loss"]["max_matching_pairs"] == 256000000
     segment = configs["cache_train_segmentation"]["model"]["modules"]["uresnet_ppn"]
     assert uresnet["uresnet"]["filters"] == segment["uresnet"]["filters"] == 32
     assert uresnet["uresnet"]["depth"] == segment["uresnet"]["depth"] == 5

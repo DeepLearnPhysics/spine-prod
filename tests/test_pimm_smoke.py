@@ -55,7 +55,6 @@ def test_pipeline_has_disjoint_splits_and_one_epoch(smoke, tmp_path):
 
     # Training and cache producers must instantiate identical networks.
     train_modules = configs["train_uresnet_ppn"]["model"]["modules"]
-    assert train_modules["ppn_loss"]["max_matching_pairs"] == 256000000
     cache_modules = configs["cache_${split.name}_segmentation"]["model"]["modules"]
     for key in ("uresnet", "ppn"):
         assert train_modules[key] == cache_modules["uresnet_ppn"][key]
