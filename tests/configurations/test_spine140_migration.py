@@ -92,6 +92,12 @@ def test_pre_migration_behavior(case):
             nodes["tasks"]["shower_fragment_primary"] = nodes["tasks"].pop(
                 "shower_fragment_group_primary"
             )
+        if case["includes"] == ["train/nd-lar/uresnet_ppn/train_260409.yaml"]:
+            # Bound PPN matching while preserving all other training settings.
+            assert (
+                cfg["model"]["modules"]["ppn_loss"].pop("max_matching_pairs")
+                == 256000000
+            )
         assert fingerprint(cfg, ROOT) == case["sha256"]
 
 
