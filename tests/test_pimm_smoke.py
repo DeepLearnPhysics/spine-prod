@@ -62,6 +62,13 @@ def test_pipeline_has_disjoint_splits_and_one_epoch(smoke, tmp_path):
     assert graph["provider"] == "mixed"
     assert graph["primary"]["provider"] == "hdf5"
     assert "schema" not in graph["primary"]
+    assert graph["primary"]["keys"] == ["data"]
+    assert configs["train_uresnet_ppn"]["io"]["loader"]["dataset"]["keys"] == [
+        "data",
+        "seg_label",
+        "ppn_label",
+        "clust_label",
+    ]
     assert graph["primary"]["skip_keys"] == [
         "source_file_index",
         "source_file_entry_index",
@@ -121,7 +128,7 @@ def test_staged_cache_uses_compact_rows(smoke, tmp_path):
     event = primary[0]
     assert event["file_entry_index"] == 0
     assert "source_file_entry_index" not in event
-    assert event["event_info"].features[0, 0] == 8
+    assert "event_info" not in event
 
     # The cache writer re-establishes the prepared file's physical row domain.
     cache_path = tmp_path / "segmentation.spine-cache"
@@ -137,4 +144,4 @@ def test_staged_cache_uses_compact_rows(smoke, tmp_path):
     assert joined.cache[0]["source_file_entry_index"] == 0
     assert joined[0]["file_entry_index"] == 0
     assert "prediction" in joined[0]
-    assert joined[0]["event_info"].features[0, 0] == 8
+    assert "event_info" not in joined[0]

@@ -69,6 +69,20 @@ def test_production_handoffs(production, tmp_path):
             assert "val_entry_fraction_range" not in stage
             assert cfg["io"]["loader"]["minibatch_size"] == 1
 
+    expected_products = {
+        "train_uresnet_ppn": ["data", "seg_label", "ppn_label", "clust_label"],
+        "cache_train_segmentation": ["data", "seg_label", "clust_label"],
+        "train_graph_spice": ["data"],
+        "cache_train_fragment_graphs": ["data", "coord_label"],
+        "cache_train_particle_graphs": ["data", "coord_label"],
+    }
+    for name, keys in expected_products.items():
+        ds = configs[name]["io"]["loader"]["dataset"]
+        assert ds.get("primary", ds)["keys"] == keys
+    evaluation = configs["evaluate_full_chain"]["io"]["loader"]["dataset"]
+    assert {"particles", "graph_label", "event_info", "meta"} <= set(evaluation["keys"])
+    assert "run_info" not in evaluation["keys"]
+
     uresnet = configs["train_uresnet_ppn"]["model"]["modules"]
     segment = configs["cache_train_segmentation"]["model"]["modules"]["uresnet_ppn"]
     assert uresnet["uresnet"]["filters"] == segment["uresnet"]["filters"] == 32

@@ -65,7 +65,7 @@ for path in "$workspace" "$data_root" "$image"; do
     fi
 done
 
-spine_ref=${SPINE_REF:-6f264f7bb8f962eb651a282951ffaa7c22ff7ed1}
+spine_ref=${SPINE_REF:-9e9a33c1a9079573e28b9bdd7afd4b85dbe2f12b}
 pimm_ref=${PIMM_REF:-73b7703923806be86efc7fbcb8aecf1f5800f045}
 prod_ref=${SPINE_PROD_REF:-feature/pimm-smoke}
 mkdir "$workspace/code" "$workspace/python" "$workspace/cache-env"

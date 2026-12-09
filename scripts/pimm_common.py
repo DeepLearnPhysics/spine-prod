@@ -24,12 +24,19 @@ def prepared_dataset(dataset):
     if dataset["provider"] == "mixed":
         prepared_dataset(dataset["primary"])
     elif dataset["provider"] == "larcv":
+        # Preserve the stage's product requirements, not every product staged
+        # for the later evaluation pass. PIMM stores its identity as event_info.
+        keys = ["event_info" if key == "run_info" else key for key in dataset["schema"]]
+        unknown = set(keys).difference(PRODUCTS)
+        if unknown:
+            raise ValueError(f"Unsupported prepared PIMM products: {sorted(unknown)}")
         dataset.clear()
         # Cache joins now address compact staged-file rows. Original campaign
         # identities remain in event_info and in the staged file itself.
         dataset.update(
             provider="hdf5",
             file_keys=None,
+            keys=keys,
             skip_keys=["source_file_index", "source_file_entry_index"],
         )
 
