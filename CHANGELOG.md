@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-09
+
+### Fixed
+- Enable bounded PPN matching in ND-LAr UResNet-PPN training with a cap of
+  256 million pairs per matching block, limiting dense-event temporary buffers
+  without filtering events or changing the minibatch size.
+
+### Changed
+- Update the default SPINE runtime to 1.5.8, which supports bounded PPN matching.
+
+Full Changelog: [v1.1.0...v1.1.1](https://github.com/DeepLearnPhysics/spine-prod/compare/v1.1.0...v1.1.1)
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
