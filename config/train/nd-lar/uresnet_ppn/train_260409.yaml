@@ -7,3 +7,7 @@ __meta__:
 include:
   - model/nd-lar/uresnet_ppn/model_240819.yaml
   - train/nd-lar/uresnet_ppn/base_v1.yaml
+
+override:
+  # Bound dense-event matching buffers without dropping training examples.
+  model.modules.ppn_loss.max_matching_pairs: 256000000
