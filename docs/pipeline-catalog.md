@@ -417,10 +417,12 @@ VD MC calorimetry constant of 0.005 ADC/electron, and applies no additional
 post-processing gain. Interaction PID and primary supervision require a
 truth-group IoU of at least 0.5; only the matched piece closest to the creation
 point is labeled primary. The orientation head is supervised from cached
-endpoint targets. Its evaluator reports deghosting, segmentation, PPN,
+endpoint targets. The interaction PID head has six classes (photon, electron,
+muon, pion, proton, kaon). Its evaluator reports deghosting, segmentation, PPN,
 clustering, PID, primary identification, and track orientation performance.
 Use a new workspace for this revision so its calibrated caches are independent
-of the historical recipes. It is not a released inference model.
+of the historical recipes. Its weights are released for inference as
+`infer/protodune-vd/full_chain_261209.yaml`.
 
 `protodune-vd/full_chain_260118.yaml` and
 `protodune-vd/full_chain_260128.yaml` train the six components used by the

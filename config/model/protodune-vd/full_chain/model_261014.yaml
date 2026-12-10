@@ -71,5 +71,5 @@ override:
   model.modules.grappa_shower_loss: !include model/protodune-vd/grappa_shower/loss_260118.yaml
   model.modules.grappa_track: !include model/protodune-vd/grappa_track/network_full_chain_260118.yaml
   model.modules.grappa_track_loss: !include model/protodune-vd/grappa_track/loss_260118.yaml
-  model.modules.grappa_inter: !include model/protodune-vd/grappa_inter/network_full_chain_260118.yaml
+  model.modules.grappa_inter: !include model/protodune-vd/grappa_inter/network_full_chain_261014.yaml
   model.modules.grappa_inter_loss: !include model/protodune-vd/grappa_inter/loss_full_chain_261014.yaml

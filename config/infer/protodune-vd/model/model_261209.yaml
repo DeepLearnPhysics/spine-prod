@@ -1,0 +1,29 @@
+# ProtoDUNE-VD model configuration
+# Revision date: December 9, 2026
+
+__meta__:
+  kind: bundle
+  version: "261209"
+  date: "2026-12-09"
+  description: "ProtoDUNE-VD 261014 model (charge calibrated upstream, six-class PID) with December 2026 weights"
+  compatible_with:
+    base: ">=260118"
+    io: ">=260118"
+  tags:
+    [
+      collection-only,
+      upstream-calibration,
+      six-class-pid,
+      ppn-restrict,
+      grappa-use-closest,
+      grouping-through-track,
+    ]
+  training_set: "MPV/MPR v1"
+
+include: model/protodune-vd/full_chain/model_261014.yaml
+
+override:
+  # Full chain weights trained with pipelines/protodune-vd/full_chain_261014.yaml
+  model.weight_path: !download
+    url: https://s3df.slac.stanford.edu/data/neutrino/spine/weights/protodune-vd/protodune-vd_snapshot_261209.ckpt
+    hash: bac0bdee0dbc7a8353b052dee3715c9e57fe9fcbdc89dc45699df34ac0d27766

@@ -1,0 +1,23 @@
+# Post-processing configuration for ProtoDUNE-VD
+# Revision date: December 9, 2026
+
+__meta__:
+  kind: bundle
+  version: "261209"
+  date: "2026-12-09"
+  description: "ProtoDUNE-VD post-processing for the 261209 weights (charge calibrated upstream)"
+  compatible_with:
+    base: ">=260118"
+    io: ">=260118"
+    model: ">=261209"
+  tags: [normalized-fm, shower-pp, upstream-calibration]
+
+# Released form of post/candidate/post_261014.yaml
+include: post_260128.yaml
+
+override:
+  # Charge is calibrated in the model (gain 200 e-/ADC), so the 260128
+  # post-hoc gain correction (x14.2857) must not be applied again.
+  post.stages~:
+    - remove:
+        name: calibration

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- ProtoDUNE-VD 261209 production inference configuration with checksummed
+  weights for the `261014` model (charge calibrated upstream, no post-hoc gain);
+  it is now the latest ProtoDUNE-VD configuration.
+
+### Changed
+- The ProtoDUNE-VD `261014` model, training, cache and evaluation configurations
+  use a six-class interaction PID head (adding kaons). Released `260118` and
+  `260128` chains keep their five-class head.
+
 ## [1.1.1] - 2026-12-09
 
 ### Fixed
