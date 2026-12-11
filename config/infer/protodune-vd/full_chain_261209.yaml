@@ -1,0 +1,14 @@
+# ProtoDUNE-VD full chain configuration
+# Revision date: December 9, 2026
+
+__meta__:
+  kind: bundle
+  version: "261209"
+  date: "2026-12-09"
+  description: "ProtoDUNE-VD full chain configuration"
+
+include:
+  - base/base_260118.yaml
+  - io/io_260118.yaml
+  - model/model_261209.yaml
+  - post/post_261209.yaml

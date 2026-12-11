@@ -238,7 +238,7 @@ def test_evaluation_uses_release_postprocessing_and_ghost_metrics(version):
 def test_latest_inference_keeps_released_checkpoint(tmp_path):
     generated = ConfigManager(ROOT).create_latest_config("protodune-vd", tmp_path)
     latest = spine_config.load_config_file(generated, download=False)
-    released = load("infer/protodune-vd/full_chain_260128.yaml")
+    released = load("infer/protodune-vd/full_chain_261209.yaml")
     assert vars(latest["model"]["weight_path"]) == vars(
         released["model"]["weight_path"]
     )
@@ -246,7 +246,54 @@ def test_latest_inference_keeps_released_checkpoint(tmp_path):
     assert latest["post"] == released["post"]
     assert {
         p.name for p in (CONFIG / "infer/protodune-vd").glob("full_chain_*.yaml")
-    } == {"full_chain_260118.yaml", "full_chain_260128.yaml"}
+    } == {"full_chain_260118.yaml", "full_chain_260128.yaml", "full_chain_261209.yaml"}
+
+
+def test_261209_release_deploys_six_class_candidate():
+    inference = load("infer/protodune-vd/full_chain_261209.yaml")
+    model = inference["model"]
+    weights = model.pop("weight_path").value
+    assert weights["url"] == (
+        "https://s3df.slac.stanford.edu/data/neutrino/spine/weights/"
+        "protodune-vd/protodune-vd_snapshot_261209.ckpt"
+    )
+    assert weights["hash"] == (
+        "bac0bdee0dbc7a8353b052dee3715c9e57fe9fcbdc89dc45699df34ac0d27766"
+    )
+    candidate = load("model/protodune-vd/full_chain/model_261014.yaml")["model"]
+    assert candidate.pop("weight_path") is None
+    assert model == candidate
+    assert model["modules"]["grappa_inter"]["gnn_model"]["node_pred"]["type"] == 6
+    # Charge is calibrated upstream (gain 200); no post-hoc gain correction
+    assert model["modules"]["calibration"]["stages"][0] == {
+        "name": "gain",
+        "gain": 200.0,
+    }
+    post = load("infer/protodune-vd/post/post_261209.yaml")["post"]
+    assert post == load("infer/protodune-vd/post/candidate/post_261014.yaml")["post"]
+    assert inference["post"] == post
+    processors = {stage["name"]: stage for stage in post["stages"]}
+    assert "calibration" not in processors
+    assert processors["start_dedx"]["include_pids"] == [0, 1, 2, 3, 4, 5]
+    assert processors["end_dedx"]["include_pids"] == [2, 3, 4, 5]
+
+
+def test_candidate_interaction_networks_have_six_pid_classes():
+    full_chain = load("model/protodune-vd/full_chain/model_261014.yaml")["model"]
+    standalone = load("model/protodune-vd/grappa_inter/model_261014.yaml")["model"]
+    cache = load("cache/protodune-vd/grappa_shower_track/particle_graphs_261014.yaml")
+    for network in (
+        full_chain["modules"]["grappa_inter"],
+        standalone["modules"]["grappa"],
+        cache["model"]["modules"]["grappa_inter"],
+    ):
+        assert network["gnn_model"]["node_pred"]["type"] == 6
+    # Released chains keep their five-class head
+    for version in VERSIONS:
+        released = load(f"model/protodune-vd/full_chain/model_{version}.yaml")["model"]
+        assert (
+            released["modules"]["grappa_inter"]["gnn_model"]["node_pred"]["type"] == 5
+        )
 
 
 def test_candidate_calibrates_charge_before_recombination_without_double_scaling():
@@ -298,7 +345,7 @@ def test_candidate_materializes_exact_training_targets_including_orientation():
         "min_iou"
         not in standalone["model"]["modules"]["grappa_loss"]["node_loss"]["type"]
     )
-    assert model["grappa_inter"]["gnn_model"]["node_pred"]["type"] == 5
+    assert model["grappa_inter"]["gnn_model"]["node_pred"]["type"] == 6
     produced = set(cache["io"]["writer"]["keys"])
     assert produced == set(training["io"]["loader"]["dataset"]["keys"])
     for key in ["node_orient_target", "node_orient_valid"]:

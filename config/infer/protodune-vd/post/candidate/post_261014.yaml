@@ -6,7 +6,7 @@ __meta__:
   compatible_with:
     model: ">=261014"
 
-# Keep this candidate outside the released post/ catalog until weights exist.
+# Training/evaluation recipe, also released as post_261209.yaml.
 include: infer/protodune-vd/post/post_260128.yaml
 
 override:
@@ -14,3 +14,12 @@ override:
   post.stages~:
     - remove:
         name: calibration
+    # Include the sixth PID class (kaon) in endpoint dE/dx measurements.
+    - update:
+        name: start_dedx
+        changes:
+          include_pids: [0, 1, 2, 3, 4, 5]
+    - update:
+        name: end_dedx
+        changes:
+          include_pids: [2, 3, 4, 5]
