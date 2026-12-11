@@ -43,17 +43,9 @@ Located in `modifier/` subdirectories:
 ### Legacy Configs
 No archived legacy configurations are present in this directory.
 
-## Configurations for MPV/MPR v00
+## Configurations for MPV/MPR v1
 
-These weights have been trained/validated using the following files:
-- Training set: `/sdf/data/neutrino/pdune/sim/vd/mpvmpr_v0/train_file_list.txt`
-- Test set: `/sdf/data/neutrino/pdune/sim/vd/mpvmpr_v0/test_file_list.txt`
-
-Known issue(s):
-  - Poorly tuned ghost labeling
-  - No charged kaon in the sample
-
-## December 9th 2026
+### December 9th 2026
 
 ```shell
 full_chain_261209.yaml
@@ -78,7 +70,17 @@ Known issue(s):
     (e.g. Bragg peaks) is under-corrected
   - Showers can be fragmented into several photon candidates on data
 
-## January 28th 2026
+## Configurations for MPV/MPR v00
+
+These weights have been trained/validated using the following files:
+- Training set: `/sdf/data/neutrino/pdune/sim/vd/mpvmpr_v0/train_file_list.txt`
+- Test set: `/sdf/data/neutrino/pdune/sim/vd/mpvmpr_v0/test_file_list.txt`
+
+Known issue(s):
+  - Poorly tuned ghost labeling
+  - No charged kaon in the sample
+
+### January 28th 2026
 
 ```shell
 full_chain_260128.yaml
@@ -91,7 +93,7 @@ Description:
 Known issue(s):
   - No charged kaon in the training sample
 
-## January 18th 2026
+### January 18th 2026
 
 ```shell
 full_chain_260118.yaml

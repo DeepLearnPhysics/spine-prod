@@ -272,7 +272,10 @@ def test_261209_release_deploys_six_class_candidate():
     post = load("infer/protodune-vd/post/post_261209.yaml")["post"]
     assert post == load("infer/protodune-vd/post/candidate/post_261014.yaml")["post"]
     assert inference["post"] == post
-    assert "calibration" not in {stage["name"] for stage in post["stages"]}
+    processors = {stage["name"]: stage for stage in post["stages"]}
+    assert "calibration" not in processors
+    assert processors["start_dedx"]["include_pids"] == [0, 1, 2, 3, 4, 5]
+    assert processors["end_dedx"]["include_pids"] == [2, 3, 4, 5]
 
 
 def test_candidate_interaction_networks_have_six_pid_classes():
@@ -288,7 +291,9 @@ def test_candidate_interaction_networks_have_six_pid_classes():
     # Released chains keep their five-class head
     for version in VERSIONS:
         released = load(f"model/protodune-vd/full_chain/model_{version}.yaml")["model"]
-        assert released["modules"]["grappa_inter"]["gnn_model"]["node_pred"]["type"] == 5
+        assert (
+            released["modules"]["grappa_inter"]["gnn_model"]["node_pred"]["type"] == 5
+        )
 
 
 def test_candidate_calibrates_charge_before_recombination_without_double_scaling():
