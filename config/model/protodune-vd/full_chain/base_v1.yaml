@@ -6,4 +6,4 @@ include: model/common/full_chain/base_v1.yaml
 
 geo:
   detector: protodune-vd
-  tag: protodunevd_v5
+  tag: protodunevd_v6

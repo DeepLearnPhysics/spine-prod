@@ -9,7 +9,7 @@ include: cache/protodune-vd/uresnet_deghost/base_v1.yaml
 # Calibration resolves detector volumes through the same geometry as inference.
 geo:
   detector: protodune-vd
-  tag: protodunevd_v5
+  tag: protodunevd_v6
 
 model:
   modules:

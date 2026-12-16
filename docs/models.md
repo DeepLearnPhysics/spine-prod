@@ -76,7 +76,7 @@ six-class PID head and graph-distance limits remain pinned.
 
 ProtoDUNE-VD has canonical compositions for the released `260118` and `260128`
 chains; the `261209` release deploys the `261014` model below. Both select the same six learned components and collection-charge
-calibration, with `protodunevd_v5` geometry available during checkpoint export.
+calibration, with `protodunevd_v6` geometry available during checkpoint export.
 They retain the five-class PID head and the configured interaction PID,
 primary, and edge losses. Their separately versioned evaluation bundles select
 the corresponding released post-processing recipe.

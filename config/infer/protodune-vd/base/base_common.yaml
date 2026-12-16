@@ -19,7 +19,7 @@ base:
 # Geometry configuration
 geo:
   detector: protodune-vd
-  tag: protodunevd_v5
+  tag: protodunevd_v6
 
 # Build output representations
 build:

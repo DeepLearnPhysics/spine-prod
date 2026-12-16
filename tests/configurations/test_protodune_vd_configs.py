@@ -48,7 +48,7 @@ def test_released_inference_preserves_original_behavior(version):
         == inference["geo"]
         == {
             "detector": "protodune-vd",
-            "tag": "protodunevd_v5",
+            "tag": "protodunevd_v6",
         }
     )
     released = inference["model"]
@@ -128,7 +128,7 @@ def test_component_models_and_cache_producers_pin_deployed_networks():
 def test_deghosting_calibration_cache_preserves_point_domain():
     deghosting = load("cache/protodune-vd/uresnet_deghost/deghosting_260118.yaml")
     calibration = load("model/protodune-vd/calibration/calibration_260118.yaml")
-    assert deghosting["geo"] == {"detector": "protodune-vd", "tag": "protodunevd_v5"}
+    assert deghosting["geo"] == {"detector": "protodune-vd", "tag": "protodunevd_v6"}
     assert deghosting["io"]["writer"]["keys"] == ["data_calib", "orig_index"]
     stages = deghosting["model"]["modules"]["chain"]["stages"]
     assert stages[0]["config"]["charge_rescaling"] == "collection"
