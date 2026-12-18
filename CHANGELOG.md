@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
 ### Added
 
-- Run pipelines on the current host with `sprod submit --interactive --pipeline`,
-  including stage selection, sequential tasks and interactive dry runs.
+- Run pipelines on the current host with `sprod submit --interactive --pipeline`
+  (#62). Selected stages and tasks run sequentially in a local installation
+  or container. The runner adapts GPU and worker counts to available resources.
+  Use `--dry-run` to preview scripts. Automatic continuation requires batch mode.
+
+Full Changelog: [v1.1.3...v1.2.0](https://github.com/DeepLearnPhysics/spine-prod/compare/v1.1.3...v1.2.0)
 
 ## [1.1.3] - 2026-12-18
 
