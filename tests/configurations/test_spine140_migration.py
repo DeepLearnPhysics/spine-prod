@@ -62,6 +62,10 @@ def test_pre_migration_behavior(case):
                 )
         else:
             cfg = compose(*case["includes"])
+        if cfg.get("geo", {}).get("detector") == "protodune-vd":
+            # Verify the geometry upgrade before comparing with the v5 baseline.
+            assert cfg["geo"]["tag"] == "protodunevd_v6"
+            cfg["geo"]["tag"] = "protodunevd_v5"
         if any("/modifier/joint/" in path for path in case["includes"]):
             # Check the new policy, then isolate it from the historical contract.
             assert cfg["base"]["split_output"] is True
