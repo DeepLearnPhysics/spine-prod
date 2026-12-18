@@ -436,7 +436,7 @@ collection-rescaled calibrated data with its original-row mapping. UResNet-PPN
 trains from that point domain. Segmentation, fragment graphs, and particle
 graphs are published successively into one cache repository per split.
 
-The historical recipes retain `protodunevd_v6` geometry and calibration constants,
+The historical recipes now use `protodunevd_v6` geometry and retain their calibration constants,
 Graph-SPICE spatial size 6144, and five PID classes. Particle supervision reads
 `particle_corrected` and `neutrino_mpv`. Interaction caches contain the PID,
 primary, and edge targets configured by the released models; no orientation

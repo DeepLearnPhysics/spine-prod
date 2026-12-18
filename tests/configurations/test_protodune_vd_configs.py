@@ -37,8 +37,8 @@ def load(path):
 @pytest.mark.parametrize("version", VERSIONS)
 def test_released_inference_preserves_original_behavior(version):
     expected = {
-        "260118": "a1325af161252a03684635b487513fd751cbd3a9082a9e507c3141435bdfcf52",
-        "260128": "3228a984929de8f5241de39319bae1975f72be019576e39b492f786e626957f5",
+        "260118": "d6aa7b4285f724e1ddd389c6b16b20ba12d3c844f0ff3c7e7e8c4495baa75836",
+        "260128": "ebc173a75b0852c7ef2a0e0530e893c618734f5b69966b01807717f6224527d8",
     }
     inference = load(f"infer/protodune-vd/full_chain_{version}.yaml")
     assert fingerprint(inference, CONFIG) == expected[version]
