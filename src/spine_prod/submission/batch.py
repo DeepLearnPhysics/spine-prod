@@ -74,6 +74,8 @@ class BatchRunner(SubmissionComponent):
 
     def get_batch_client(self, profile_config: dict):
         """Get the batch client for a profile."""
+        if self.is_interactive:
+            return self.batch_client
         scheduler = profile_config.get("scheduler")
         site = profile_config.get("site", "s3df")
 
@@ -643,7 +645,8 @@ class BatchRunner(SubmissionComponent):
                 self.profiles, profile_config, continuation
             )
 
-        validate_allocation(self.profiles, profile_config)
+        if not self.is_interactive:
+            validate_allocation(self.profiles, profile_config)
         world_size = self.context.spine_cli.align_world_size(profile_config, world_size)
         spine_runtime_options = self.context.spine_cli.format_runtime_options(
             world_size,
@@ -1062,7 +1065,7 @@ class BatchRunner(SubmissionComponent):
                 part for part in (spine_cli_overrides, cache_overrides) if part
             )
         RunManager.expose_attempt_logs(job_dir, has_array)
-        print(f"Splitting into {len(file_chunks)} scheduler job(s)")
+        print(f"Splitting into {len(file_chunks)} chunk(s)")
 
         output_manifest = None
         if stage == "inference" and not in_place and not output:

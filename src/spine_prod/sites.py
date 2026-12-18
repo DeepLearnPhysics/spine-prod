@@ -55,7 +55,7 @@ def validate_allocation(catalog, profile):
         raise ValueError(f"GPU count {gpus} violates queue limits: {limits}")
 
 
-def map_stage(catalog, stage, site, overrides=None):
+def map_stage(catalog, stage, site, overrides=None, *, interactive=False):
     """Translate a concrete profile through its allocation role.
 
     Scheduler-specific YAML fields belong to the original site. CPU and memory
@@ -82,7 +82,7 @@ def map_stage(catalog, stage, site, overrides=None):
     source = profiles[source_name]
     result = dict(stage)
     result.setdefault("profile", source_name)
-    if training:
+    if training and not interactive:
         continuation = dict(stage.get("continuation", {}))
         continuation.setdefault("runtime_budget", stage.get("time", source["time"]))
         result["continuation"] = continuation
@@ -120,6 +120,10 @@ def map_stage(catalog, stage, site, overrides=None):
         if gpu_count is not None:
             result["gpus" if site == "s3df" else "gpus_per_node"] = gpu_count
     result.update(overrides)
+    if interactive:
+        if profiles[result["profile"]]["site"] != site:
+            raise ValueError(f"Profile does not belong to site {site}")
+        return result
     if (
         result.get("cache_repository")
         and result.get("files_per_task") is None

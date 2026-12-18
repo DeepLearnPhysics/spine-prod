@@ -265,7 +265,12 @@ class RuntimeResolver(SubmissionComponent):
         return ",".join(sorted(resolved_paths))
 
     def build_interactive_container_command(
-        self, inner_cmd: str, cvmfs: bool, bind_paths: str | None = None
+        self,
+        inner_cmd: str,
+        cvmfs: bool,
+        bind_paths: str | None = None,
+        *,
+        gpus: int = 0,
     ) -> str:
         """Build an interactive container command for local smoke tests."""
         # Container workloads must not import packages from the mounted user home.
@@ -297,12 +302,34 @@ class RuntimeResolver(SubmissionComponent):
             workdir = str(Path.cwd())
             platform = os.environ.get("SPINE_CONTAINER_PLATFORM", "linux/amd64")
             platform_arg = f"--platform {shlex.quote(platform)} " if platform else ""
+            gpu_args = ""
+            if gpus:
+                mask = os.environ.get("CUDA_VISIBLE_DEVICES")
+                devices = (
+                    mask.split(",")[:gpus] if mask else list(map(str, range(gpus)))
+                )
+                if Path(docker).name == "podman":
+                    gpu_args = "".join(
+                        f"--device nvidia.com/gpu={shlex.quote(device)} "
+                        for device in devices
+                    )
+                else:
+                    selector = '"device=' + ",".join(devices) + '"'
+                    gpu_args = f"--gpus {shlex.quote(selector)} "
             volume_args = [f"-v {shlex.quote(f'{workdir}:{workdir}')}"]
             package_dir = str(cli_path().parent)
             volume_args.append(f"-v {shlex.quote(f'{package_dir}:{package_dir}')}")
             basedir = str(self.basedir)
             if basedir != workdir:
                 volume_args.append(f"-v {shlex.quote(f'{basedir}:{basedir}')}")
+            mounted = {workdir, package_dir, basedir}
+            for root in (bind_paths or "").split(","):
+                if not root or not Path(root).is_absolute() or not Path(root).exists():
+                    continue
+                root = str(Path(root))
+                if root not in mounted:
+                    volume_args.append(f"-v {shlex.quote(f'{root}:{root}')}")
+                    mounted.add(root)
             if cvmfs and Path("/cvmfs").exists():
                 volume_args.append("-v /cvmfs:/cvmfs:ro")
 
@@ -316,7 +343,7 @@ class RuntimeResolver(SubmissionComponent):
                     env_args.append(f"-e {data_dir_var}={data_dir}")
 
             return (
-                f"{shlex.quote(docker)} run --rm {platform_arg}{' '.join(volume_args)} "
+                f"{shlex.quote(docker)} run --rm {gpu_args}{platform_arg}{' '.join(volume_args)} "
                 f"-w {shlex.quote(workdir)} {' '.join(env_args)} "
                 f"{shlex.quote(self.container_tag_for_cli())} bash -c "
                 f"{shlex.quote(inner_cmd)}"

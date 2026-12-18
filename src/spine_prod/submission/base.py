@@ -2,6 +2,8 @@
 
 from typing import TYPE_CHECKING
 
+from ..client.interactive import InteractiveClient
+
 if TYPE_CHECKING:  # pragma: no cover - imported only by static type checkers
     from ..submitter import Submitter
 
@@ -42,6 +44,11 @@ class SubmissionComponent:
     def batch_client(self):
         """Return the façade's default scheduler client."""
         return self.context.batch_client
+
+    @property
+    def is_interactive(self):
+        """Whether this submission executes synchronously."""
+        return isinstance(self.batch_client, InteractiveClient)
 
     @property
     def profiles(self):

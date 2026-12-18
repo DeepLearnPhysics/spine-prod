@@ -37,6 +37,10 @@ class BatchClient:
             template.globals["sprod_entry"] = str(cli_path())
             return template
 
+    def render_job(self, template_name, **context):
+        """Render a prepared workload for this execution backend."""
+        return self.load_template(template_name).render(**context)
+
     def create_job_dir(self, job_name: str) -> Path:
         """Create an automatically named run directory."""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

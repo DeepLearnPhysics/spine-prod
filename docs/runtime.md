@@ -77,7 +77,39 @@ sprod -I --config infer/icarus/latest --source test.root --apply-mods data lite
 sprod -I --config infer/icarus/latest --source-list files.txt --files-per-task 5 --task-id 2
 ```
 
-**Note:** Interactive mode is not supported for pipelines. Use `--dry-run` to preview pipeline submissions.
+### Interactive pipelines
+
+Use `-I` with `--pipeline` inside an existing allocation or on a workstation.
+For example, to run only the first filter scan on ICARUS training data, use
+
+```bash
+sprod submit -I --pipeline pipelines/icarus/full_chain_co_261106.yaml \
+    --workspace /path/to/run --source-list /path/to/train.txt \
+    --select-stage scan_train_filter
+```
+
+The runner executes selected stages in dependency order and runs every task
+in a chunk sequentially. A failure stops the pipeline before downstream stages
+or cleanup. Successful runs perform declared cleanup at the end for producers
+with selected consumers. Stage selection, source lists, checkpoint handling,
+cache publication and reports use the same preparation as batch submissions.
+Use `--dry-run` with a separate preview workspace to write scripts and attempt
+metadata without executing workloads or cleanup. Preparation still needs input
+lists and any checkpoints required for validation.
+
+Interactive execution uses one host. It caps profile GPU counts at the devices
+visible through `CUDA_VISIBLE_DEVICES` or `nvidia-smi`, defaulting to CPU when
+none are detected. Use `--world-size 0` for CPU or set an explicit count to
+require that many visible GPUs. Check the printed world size before training.
+The runner leaves batch size and learning rate unchanged. It caps YAML filter
+and data loader worker counts using CPU affinity and `SLURM_CPUS_PER_TASK`.
+Queue, walltime and memory settings do not reserve resources.
+
+`--site` still maps profiles and storage requirements. It does not enable
+automatic continuation for interactive training. Pipelines with explicit
+continuation settings require batch execution. Use `--interactive-runtime`
+to select a local installation or container. Container users should include
+external data directories in `--bind-paths`.
 
 By default, interactive mode uses the `spine` executable already on `PATH`. If
 `spine` is unavailable, it falls back to the configured container: first

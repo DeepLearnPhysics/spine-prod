@@ -36,8 +36,7 @@ def render_script(
         or RuntimeResolver.default_bind_paths_for_site(context.get("site")),
         [str(cli_path().parent), str(client.basedir)],
     )
-    template = client.load_template(template_name)
-    content = template.render(**context)
+    content = client.render_job(template_name, **context)
     name = "submit" if num_chunks == 1 else f"submit_{chunk_index:03d}"
     path = Path(attempt_dir) / f"{name}{client.script_suffix}"
     path.write_text(content, encoding="utf-8")
