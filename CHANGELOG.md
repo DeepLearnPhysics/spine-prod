@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Use ProtoDUNE-VD geometry v6 for inference, caching and model export (#60).
+  The active detector geometry is unchanged. The default SPINE runtime is now
+  1.6.0, the first release that includes v6.
+
 ## [1.1.2] - 2026-12-16
 
 ### Added
