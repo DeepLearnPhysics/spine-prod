@@ -217,3 +217,94 @@ def test_docker_binds_and_gpu_mask(workflow, tmp_path, monkeypatch):
     script = (tmp_path / "work/logs/first/submit.sh").read_text()
     assert "--gpus" in script and "device=2,3" in script
     assert f"-v {tmp_path}/work:{tmp_path}/work" in script
+
+
+def test_gpu_detection(monkeypatch, tmp_path):
+    from spine_prod.client.interactive import visible_gpus
+
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0,-1,2")
+    assert visible_gpus() == 1
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert visible_gpus() == 0
+    probe = tmp_path / "nvidia-smi"
+    probe.write_text("#!/bin/sh\necho 0\necho 1\n")
+    probe.chmod(0o755)
+    assert visible_gpus() == 2
+    probe.write_text("#!/bin/sh\nexit 1\n")
+    assert visible_gpus() == 0
+
+
+@pytest.mark.parametrize(
+    "runtime,overrides,site,message",
+    [
+        ("other", {}, None, "Unknown interactive runtime"),
+        ("auto", {"nodes": 2}, None, "single node"),
+        ("auto", {"gpus": 1, "world_size": 2}, None, "conflicts"),
+        ("auto", {"profile": "s3df_ampere"}, "nersc", "does not belong"),
+    ],
+)
+def test_invalid_interactive_options(workflow, runtime, overrides, site, message):
+    _, write = workflow
+    with pytest.raises(ValueError, match=message):
+        Submitter().submit_pipeline(
+            write(), interactive_runtime=runtime, overrides=overrides, site=site
+        )
+
+
+def test_cache_setup_and_worker_limits(workflow, monkeypatch, tmp_path):
+    stages, write = workflow
+    monkeypatch.setenv("SLURM_CPUS_PER_TASK", "2")
+    (tmp_path / "configure.sh").write_text("export TEST_SETUP=ready\n")
+    cache = tmp_path / "spine-cache"
+    cache.write_text(
+        '#!/bin/bash\n[[ $TEST_SETUP == ready ]] || exit 1\necho "$@" > publication\n'
+    )
+    cache.chmod(0o755)
+    stages[0].update(
+        cache_repository=str(tmp_path / "test.spine-cache"),
+        cache_stage="test",
+        larcv_path=str(tmp_path),
+        expandable_segments=True,
+        bind_paths=[str(tmp_path)],
+        num_workers=12,
+    )
+    Submitter().submit_pipeline(
+        write(), interactive_runtime="local", overrides={"gpus": 1}
+    )
+    assert "test --publication-id" in (tmp_path / "publication").read_text()
+    assert "--num-workers 2" in (tmp_path / "calls").read_text()
+
+
+def test_cleanup_paths(tmp_path):
+    from spine_prod.client.interactive import InteractiveClient
+
+    client = InteractiveClient(Submitter(), "local")
+    folder = tmp_path / "cache"
+    folder.mkdir()
+    client.cleanup([folder, folder], False)
+    assert not folder.exists()
+    with pytest.raises(ValueError, match="unsafe cleanup"):
+        client.cleanup(["."], False)
+
+
+def test_podman_devices(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    monkeypatch.setenv("SPINE_CONTAINER_PATH", str(tmp_path / "missing"))
+    (tmp_path / "podman").touch(mode=0o755)
+    command = Submitter().runtime.build_interactive_container_command(
+        "spine", False, gpus=2
+    )
+    assert "--device nvidia.com/gpu=0 --device nvidia.com/gpu=1" in command
+
+
+def test_container_without_workspace(workflow, tmp_path, monkeypatch):
+    stages, write = workflow
+    monkeypatch.setenv("SPINE_CONTAINER_PATH", str(tmp_path / "absent.sif"))
+    (tmp_path / "docker").touch(mode=0o755)
+    stages[0]["run_dir"] = str(tmp_path / "standalone")
+    path = write()
+    (tmp_path / "pipeline.yaml").write_text(yaml.safe_dump({"stages": stages[:1]}))
+    Submitter().submit_pipeline(path, interactive_runtime="container", dry_run=True)
+    assert "docker run" in (tmp_path / "standalone/latest/submit.sh").read_text()

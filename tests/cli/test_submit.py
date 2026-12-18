@@ -916,3 +916,8 @@ def test_stage_override_requires_pipeline():
         run_main(
             "--config", "example.yaml", "--stage-override", "train.minibatch_size=2"
         )
+
+
+def test_standalone_interactive_rejects_dry_run():
+    with pytest.raises(SystemExit, match="2"):
+        run_main("--config", "config.yaml", "--interactive", "--dry-run")
