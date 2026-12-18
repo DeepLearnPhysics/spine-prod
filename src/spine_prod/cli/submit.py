@@ -543,17 +543,16 @@ Examples:
     )
 
     # Execution
-    exec_group = parser.add_mutually_exclusive_group()
-    exec_group.add_argument(
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Show what would be submitted without submitting",
     )
-    exec_group.add_argument(
+    parser.add_argument(
         "--interactive",
         "-I",
         action="store_true",
-        help="Run interactively without submitting to a batch scheduler (useful for testing)",
+        help="Run directly on this host. Pipelines execute selected stages and tasks sequentially.",
     )
     parser.add_argument(
         "--interactive-runtime",
@@ -584,6 +583,8 @@ Examples:
     )
     args = parser.parse_args()
 
+    if args.interactive and args.dry_run and not args.pipeline:
+        parser.error("--interactive and --dry-run together require --pipeline")
     if args.scheduler is not None and args.graceful_stop is None:
         parser.error("--scheduler is only supported with --graceful-stop")
 
@@ -697,9 +698,7 @@ Examples:
 
         return 0
 
-    # Interactive mode not supported for pipelines
-    if args.interactive and args.pipeline:
-        parser.error("--interactive mode is not supported with --pipeline")
+    # Standalone interactive jobs have no persistent run lifecycle.
     lifecycle_options = any(
         [
             args.run_dir,
@@ -717,13 +716,17 @@ Examples:
         parser.error("--joint-validate-trees requires --joint-file-mode balanced")
     if args.interactive and args.joint_file_mode != "broadcast":
         parser.error("--joint-file-mode is currently supported in batch mode only")
-    if args.interactive and (
-        args.val_source
-        or args.val_source_list
-        or args.val_entry_fraction_range
-        or args.val_entry_filter
-        or args.val_num_entries is not None
-        or args.val_num_files is not None
+    if (
+        args.interactive
+        and not args.pipeline
+        and (
+            args.val_source
+            or args.val_source_list
+            or args.val_entry_fraction_range
+            or args.val_entry_filter
+            or args.val_num_entries is not None
+            or args.val_num_files is not None
+        )
     ):
         parser.error(
             "validation source options are currently supported in batch mode only"
@@ -768,7 +771,10 @@ Examples:
             ("--no-writer", args.no_writer),
             ("--dependency", args.dependency),
             ("--task-id", args.task_id is not None),
-            ("--interactive-runtime", args.interactive_runtime is not None),
+            (
+                "--interactive-runtime",
+                args.interactive_runtime is not None and not args.interactive,
+            ),
         ]
         invalid_options = [option for option, value in stage_specific_options if value]
         if invalid_options:
@@ -827,6 +833,9 @@ Examples:
             pipeline_overrides.update(profile_overrides)
             job_map = submitter.submit_pipeline(
                 args.pipeline,
+                interactive_runtime=(
+                    (args.interactive_runtime or "auto") if args.interactive else None
+                ),
                 dry_run=args.dry_run,
                 preload=args.preload,
                 overrides=pipeline_overrides,
@@ -851,10 +860,15 @@ Examples:
             print(
                 "\n=== Pipeline dry-run complete ==="
                 if args.dry_run
-                else "\n=== Pipeline submitted ==="
+                else (
+                    "\n=== Interactive pipeline complete ==="
+                    if args.interactive
+                    else "\n=== Pipeline submitted ==="
+                )
             )
             for stage, job_ids in job_map.items():
-                print(f"{stage}: {', '.join(job_ids)}")
+                if job_ids:
+                    print(f"{stage}: {', '.join(job_ids)}")
 
         elif args.interactive:
             # Interactive mode - run directly without SLURM

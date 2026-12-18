@@ -72,7 +72,8 @@ class FilterRunner(SubmissionComponent):
         profile_config.update(profile_overrides)
         if int(profile_config.get("nodes", 1)) != 1:
             raise ValueError("Filtering and reporting require a single-node allocation")
-        validate_allocation(self.profiles, profile_config)
+        if not self.is_interactive:
+            validate_allocation(self.profiles, profile_config)
         if not profile_config.get("account") and detector in self.profiles["detectors"]:
             profile_config["account"] = self.profiles["detectors"][detector].get(
                 "account", self.profiles["defaults"]["account"]
@@ -122,10 +123,8 @@ class FilterRunner(SubmissionComponent):
 
         command = " ".join(command_parts)
         batch_client = self.context.batch.get_batch_client(profile_config)
-        template = batch_client.load_template(
-            self.context.batch.get_template_name(profile_config)
-        )
-        script = template.render(
+        script = batch_client.render_job(
+            self.context.batch.get_template_name(profile_config),
             array_spec=None,
             job_name=job_name,
             log_dir=str(attempt_dir),
@@ -146,7 +145,11 @@ class FilterRunner(SubmissionComponent):
             flashmatch_path=None,
             flashmatch=False,
             cvmfs=cvmfs,
-            spine_cmd=None,
+            spine_cmd=(
+                self.context.runtime.resolve_spine_command(spine_path)[0]
+                if self.is_interactive
+                else None
+            ),
             spine_cli_overrides=None,
             custom_command=command,
             command_label=f"SPINE Entry Filter {operation.title()}",

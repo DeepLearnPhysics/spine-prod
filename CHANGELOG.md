@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Run pipelines on the current host with `sprod submit --interactive --pipeline`,
+  including stage selection, sequential tasks and interactive dry runs.
+
 ## [1.1.3] - 2026-12-18
 
 ### Changed

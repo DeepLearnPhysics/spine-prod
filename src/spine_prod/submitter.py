@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from .client import SlurmClient
+from .client.interactive import InteractiveClient
 from .config import ConfigManager
 from .control import JobController
 from .files import FileHandler
@@ -75,9 +76,18 @@ class Submitter:
         """Submit a verified cache snapshot after producer accounting."""
         return self.archive.submit_archive(**kwargs)
 
-    def submit_pipeline(self, *args: Any, **kwargs: Any) -> dict[str, list[str]]:
-        """Submit an ordered workflow through the pipeline component."""
-        return self.pipeline.submit_pipeline(*args, **kwargs)
+    def submit_pipeline(
+        self, *args: Any, interactive_runtime: str | None = None, **kwargs: Any
+    ) -> dict[str, list[str]]:
+        """Run an ordered workflow using a scheduler or a synchronous client."""
+        if interactive_runtime is None:
+            return self.pipeline.submit_pipeline(*args, **kwargs)
+        previous = self.batch_client
+        self.batch_client = InteractiveClient(self, interactive_runtime)
+        try:
+            return self.pipeline.submit_pipeline(*args, **kwargs)
+        finally:
+            self.batch_client = previous
 
     def graceful_stop(self, *args: Any, **kwargs: Any) -> str:
         """Request successful checkpointed completion of a training job."""

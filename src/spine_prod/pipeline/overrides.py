@@ -50,7 +50,7 @@ def parse_stage_overrides(values):
                 value = int(raw)
             except ValueError as exc:
                 raise ValueError(f"{target} requires an integer") from exc
-            if value < (0 if field == "num_workers" else 1):
+            if value < (0 if field in ("num_workers", "world_size") else 1):
                 raise ValueError(f"Invalid value for {target}: {raw}")
         elif field == "epochs":
             value = float(raw)

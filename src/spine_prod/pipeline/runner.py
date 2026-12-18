@@ -101,7 +101,8 @@ class PipelineRunner(SubmissionComponent):
         Returns
         -------
         dict
-            Mapping from stage names to scheduler job IDs.
+            Mapping from stage names to scheduler job IDs. Interactive stages
+            complete synchronously and return empty ID lists.
         """
         scoped = parse_stage_overrides(stage_overrides)
         # Source-list overrides expand with variables before any stage is submitted.
@@ -155,6 +156,16 @@ class PipelineRunner(SubmissionComponent):
             skip_stages,
         )
         validate_targets(scoped, [stage["name"] for stage in stages])
+        if self.is_interactive and (
+            continuation_dir
+            or audit_dir
+            or any("continuation" in stage for stage in all_stages)
+        ):
+            raise ValueError(
+                "Interactive pipelines do not support automatic continuation"
+            )
+        if self.is_interactive:
+            self.batch_client.workspace = definition.workspace
         # Validate every selected allocation before creating directories or jobs.
         if site is not None:
             stages = [
@@ -165,6 +176,7 @@ class PipelineRunner(SubmissionComponent):
                     PipelineDefinition._merge_layers(
                         overrides or {}, scoped.get(stage["name"], {})
                     ),
+                    interactive=self.is_interactive,
                 )
                 for stage in stages
             ]
@@ -179,6 +191,15 @@ class PipelineRunner(SubmissionComponent):
             profile.update({key: stage[key] for key in PROFILE_FIELDS if key in stage})
             try:
                 validate_cache_storage(stage, profile.get("site"))
+                if self.is_interactive:
+                    self.batch_client.adapt_stage(
+                        stage,
+                        profile,
+                        PipelineDefinition._merge_layers(
+                            overrides or {}, scoped.get(stage["name"], {})
+                        ),
+                    )
+                    continue
                 if stage.get("continuation") is not None:
                     from ..continuation.policy import profile_policy
                     from ..continuation.state import validate_storage
@@ -280,6 +301,9 @@ class PipelineRunner(SubmissionComponent):
                     **options,
                 )
             else:
+                if self.is_interactive and not dry_run:
+                    # Predecessors have finished, so resolve their files now.
+                    options["allow_missing_inputs"] = False
                 job_map[name] = self.context.submit_job(
                     dry_run=dry_run,
                     preload=preload,
@@ -624,6 +648,9 @@ class PipelineRunner(SubmissionComponent):
             dependency = self._dependency(consumers, job_map)
             if not consumers:
                 print(f"  {producer}: no cleanup (no dependent stages found)")
+                continue
+            if self.is_interactive:
+                self.batch_client.cleanup(paths, dry_run)
                 continue
             if not dependency:
                 # Never delete inputs when a consumer did not return a job ID.

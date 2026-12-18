@@ -436,6 +436,7 @@ def test_pipeline_mode_prints_stage_jobs(capsys):
         site=None,
         stage_module_weights=None,
         stage_overrides=None,
+        interactive_runtime=None,
         warm_start=None,
         source_list=None,
         val_source_list=None,
@@ -467,9 +468,23 @@ def test_local_output_warns_that_option_is_deprecated(capsys):
     assert "--local-output is deprecated" in capsys.readouterr().err
 
 
-def test_pipeline_rejects_interactive_mode():
-    with pytest.raises(SystemExit, match="2"):
-        run_main("--pipeline", "pipeline.yaml", "--interactive")
+def test_pipeline_interactive_mode():
+    submitter = Mock()
+    submitter.submit_pipeline.return_value = {"test": []}
+    result, _, _ = run_main(
+        "--pipeline",
+        "pipeline.yaml",
+        "--interactive",
+        "--dry-run",
+        "--interactive-runtime",
+        "local",
+        "--val-source-list",
+        "val.txt",
+        submitter=submitter,
+    )
+    assert result == 0
+    assert submitter.submit_pipeline.call_args.kwargs["interactive_runtime"] == "local"
+    submitter.run_interactive.assert_not_called()
 
 
 def test_pipeline_rejects_stage_specific_weight_path():
@@ -901,3 +916,8 @@ def test_stage_override_requires_pipeline():
         run_main(
             "--config", "example.yaml", "--stage-override", "train.minibatch_size=2"
         )
+
+
+def test_standalone_interactive_rejects_dry_run():
+    with pytest.raises(SystemExit, match="2"):
+        run_main("--config", "config.yaml", "--interactive", "--dry-run")
